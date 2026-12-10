@@ -1,0 +1,37 @@
+# Backend Kanzen — imagem de PRODUÇÃO (sem reload, usuário sem privilégios).
+# Tag fixa (não utilizar `latest`).
+FROM python:3.12.16-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_ROOT_USER_ACTION=ignore \
+    APP_UID=10001 \
+    APP_GID=10001 \
+    ATTACHMENTS_DIR=/data/attachments
+
+WORKDIR /app
+
+COPY pyproject.toml ./
+COPY app ./app
+COPY migrations ./migrations
+COPY alembic.ini ./
+COPY entrypoint.sh ./
+
+RUN pip install --upgrade pip \
+    && pip install . \
+    && chmod +x entrypoint.sh \
+    && groupadd --system --gid "${APP_GID}" kanzen \
+    && useradd --system --uid "${APP_UID}" --gid "${APP_GID}" \
+        --create-home --shell /usr/sbin/nologin kanzen
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+    CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3).status == 200 else 1)"]
+
+# O entrypoint prepara o volume e reexecuta como usuário `kanzen`.
+# Um único worker mantém o hub WebSocket e o rate limiter consistentes.
+ENTRYPOINT ["./entrypoint.sh"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log", "--proxy-headers", "--forwarded-allow-ips=*"]

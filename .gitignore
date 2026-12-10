@@ -1,0 +1,37 @@
+# --- Python / Backend ---
+.venv/
+venv/
+env/
+.env
+*.pyc
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# --- Node / Frontend ---
+node_modules/
+dist/
+.vite/
+*.local
+
+# --- Docker / Ambiente ---
+.env.docker
+
+# --- Editores e SO ---
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.log
+
+# --- Backups ---
+backups/
+
+# --- Anexos locais (fora do Docker) ---
+data/
+backend/data/
