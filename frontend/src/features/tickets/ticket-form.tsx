@@ -170,7 +170,7 @@ export function TicketForm({ ticket = null }: TicketFormProps) {
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
-          className="space-y-5 rounded-lg border bg-card p-4 sm:p-6"
+          className="space-y-5 rounded-md border bg-card p-4 sm:p-6"
           noValidate
         >
           {rootError && (
@@ -241,7 +241,7 @@ export function TicketForm({ ticket = null }: TicketFormProps) {
                         role="radio"
                         aria-checked={field.value === code}
                         onClick={() => field.onChange(code)}
-                        className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                        className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       >
                         <LabelChip
                           label={code}

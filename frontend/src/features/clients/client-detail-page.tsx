@@ -60,7 +60,7 @@ function HistorySection({ clientId }: { clientId: string }) {
     debouncedSearch.trim() !== "" || label !== "all" || status !== "all" || sort !== "-created_at";
 
   return (
-    <section className="space-y-4 rounded-lg border bg-card p-4">
+    <section className="space-y-4 rounded-md border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
@@ -176,7 +176,7 @@ function HistorySection({ clientId }: { clientId: string }) {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -299,7 +299,7 @@ export function ClientDetailPage() {
   if (isError || !client) {
     return (
       <div className="space-y-4">
-        <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+        <p className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           {error instanceof ApiError ? error.message : "Cliente não encontrado."}
         </p>
         <Button variant="outline" onClick={() => navigate("/clients")}>
@@ -332,8 +332,8 @@ export function ClientDetailPage() {
         <span
           className={
             client.is_active
-              ? "inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700"
-              : "inline-flex w-fit items-center rounded-full border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"
+              ? "inline-flex w-fit items-center rounded-md border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700"
+              : "inline-flex w-fit items-center rounded-md border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"
           }
         >
           {client.is_active ? "Ativo" : "Inativo"}

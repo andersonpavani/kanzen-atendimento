@@ -190,7 +190,7 @@ function RelationsSection({ ticket }: { ticket: Ticket }) {
       </div>
 
       {adding && (
-        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+        <div className="space-y-2 rounded-md border bg-muted/30 p-3">
           <Label htmlFor="relation-search">Pesquisar atendimento</Label>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Combobox
@@ -228,7 +228,7 @@ function RelationsSection({ ticket }: { ticket: Ticket }) {
       )}
 
       {data && data.length === 0 && (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-md border border-dashed py-10 text-center">
           <Link2 className="size-6 text-muted-foreground" />
           <p className="text-sm font-medium">Nenhum relacionamento.</p>
           <p className="text-xs text-muted-foreground">
@@ -238,7 +238,7 @@ function RelationsSection({ ticket }: { ticket: Ticket }) {
       )}
 
       {data && data.length > 0 && (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-md border">
           {data.map((relation) => (
             <li key={relation.relation_id} className="flex items-center gap-3 p-3">
               <Link2 className="size-4 shrink-0 text-muted-foreground" />
@@ -312,7 +312,7 @@ function TimelineSection({ ticket }: { ticket: Ticket }) {
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="flex gap-3">
-              <Skeleton className="size-8 rounded-full" />
+              <Skeleton className="size-8 rounded-md" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-1/3" />
                 <Skeleton className="h-4 w-2/3" />
@@ -338,10 +338,10 @@ function TimelineSection({ ticket }: { ticket: Ticket }) {
             const Icon = entry.icon;
             return (
               <li key={entry.id} className="relative">
-                <span className="absolute top-0.5 -left-[3.15rem] flex size-7 items-center justify-center rounded-full border bg-background text-primary">
+                <span className="absolute top-0.5 -left-[3.15rem] flex size-7 items-center justify-center rounded-md border bg-background text-primary">
                   <Icon className="size-3.5" />
                 </span>
-                <div className="rounded-lg border bg-card p-3">
+                <div className="rounded-md border bg-card p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <p className="text-sm">
                       <span className="font-semibold">{entry.userName}</span>{" "}
@@ -434,7 +434,7 @@ export function TicketDetailPage() {
   if (isError || !ticket) {
     return (
       <div className="mx-auto max-w-5xl space-y-4">
-        <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+        <p className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           {error instanceof ApiError ? error.message : "Atendimento não encontrado."}
         </p>
         <Button variant="outline" onClick={() => navigate("/backlog")}>
@@ -482,7 +482,7 @@ export function TicketDetailPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <section className="space-y-4 rounded-lg border bg-card p-4 lg:col-span-2">
+        <section className="space-y-4 rounded-md border bg-card p-4 lg:col-span-2">
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Descrição
@@ -543,7 +543,7 @@ export function TicketDetailPage() {
           </dl>
         </section>
 
-        <section className="space-y-3 rounded-lg border bg-card p-4">
+        <section className="space-y-3 rounded-md border bg-card p-4">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Resumo
           </h2>
@@ -579,7 +579,7 @@ export function TicketDetailPage() {
 
       <TicketFlowActions ticket={ticket} />
 
-      <section className="rounded-lg border bg-card p-4">
+      <section className="rounded-md border bg-card p-4">
         <Tabs defaultValue="timeline">
           <TabsList className="max-w-full overflow-x-auto">
             <TabsTrigger value="timeline">Linha do tempo</TabsTrigger>

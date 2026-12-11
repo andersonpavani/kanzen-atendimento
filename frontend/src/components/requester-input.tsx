@@ -99,7 +99,7 @@ export function RequesterInput({
               <button
                 key={item}
                 type="button"
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
                   onChange(item);

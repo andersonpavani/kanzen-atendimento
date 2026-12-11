@@ -36,7 +36,7 @@ export function EditTicketPage() {
   if (isError || !ticket) {
     return (
       <div className="mx-auto max-w-4xl space-y-4">
-        <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+        <p className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           {error instanceof ApiError ? error.message : "Atendimento não encontrado."}
         </p>
         <Button variant="outline" onClick={() => navigate("/backlog")}>

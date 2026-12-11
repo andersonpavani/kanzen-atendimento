@@ -132,7 +132,7 @@ export function TicketFlowActions({ ticket }: { ticket: Ticket }) {
   const canComplete = !inBacklog && !isCompleted && !isCancelled && sprintOpen;
 
   return (
-    <section className="space-y-3 rounded-lg border bg-card p-4">
+    <section className="space-y-3 rounded-md border bg-card p-4">
       <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Fluxo do atendimento
       </h2>

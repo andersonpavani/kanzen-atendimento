@@ -175,12 +175,12 @@
   text-underline-offset: 2px;
 }
 .tiptap mark {
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   padding: 0 2px;
 }
 .tiptap code {
   background: var(--muted);
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   padding: 0 3px;
   font-size: 0.8125rem;
 }

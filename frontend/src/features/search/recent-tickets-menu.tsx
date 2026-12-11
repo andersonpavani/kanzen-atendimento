@@ -31,7 +31,7 @@ export function RecentTicketsMenu() {
         >
           <History className="size-4" />
           {items.length > 0 && (
-            <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary" />
+            <span className="absolute top-1.5 right-1.5 size-1.5 rounded-md bg-primary" />
           )}
         </Button>
       </DropdownMenuTrigger>

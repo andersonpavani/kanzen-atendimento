@@ -64,7 +64,7 @@ function SprintStatusBadge({ status }: { status: "OPEN" | "CLOSED" }) {
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex w-fit items-center rounded-md border px-2 py-0.5 text-xs font-medium",
         SPRINT_STATUS_CHIP[status],
       )}
     >
@@ -143,7 +143,7 @@ function SortableTicketCard({
         }
       }}
       className={cn(
-        "group relative cursor-pointer rounded-lg border bg-card p-3 shadow-sm outline-none transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring/50",
+        "group relative cursor-pointer rounded-md border bg-card p-3 shadow-sm outline-none transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring/50",
         isDragging && "opacity-50",
       )}
     >
@@ -155,7 +155,7 @@ function SortableTicketCard({
           <button
             type="button"
             aria-label={`Mover ${ticket.number}`}
-            className="mt-0.5 cursor-grab touch-none rounded p-1 text-muted-foreground opacity-60 hover:bg-muted hover:opacity-100 active:cursor-grabbing"
+            className="mt-0.5 cursor-grab touch-none rounded-md p-1 text-muted-foreground opacity-60 hover:bg-muted hover:opacity-100 active:cursor-grabbing"
             onClick={(event) => event.stopPropagation()}
             {...attributes}
             {...listeners}
@@ -202,13 +202,13 @@ function BoardColumn({
   return (
     <section
       className={cn(
-        "flex w-72 shrink-0 flex-col rounded-lg border bg-muted/20 lg:w-auto",
+        "flex w-72 shrink-0 flex-col rounded-md border bg-muted/20 lg:w-auto",
         isOver && "border-primary/60 bg-primary/5",
       )}
     >
       <header className="flex items-center justify-between gap-2 border-b px-3 py-2">
         <h2 className="text-sm font-semibold">{BOARD_COLUMN_NAMES[status]}</h2>
-        <span className="rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground">
+        <span className="rounded-md bg-background px-2 py-0.5 text-xs text-muted-foreground">
           {tickets.length}
         </span>
       </header>
@@ -244,7 +244,7 @@ function BoardColumn({
 
 function BoardCardPreview({ ticket }: { ticket: Ticket }) {
   return (
-    <article className="w-72 cursor-grabbing rounded-lg border bg-card p-3 shadow-lg">
+    <article className="w-72 cursor-grabbing rounded-md border bg-card p-3 shadow-lg">
       <TicketCardBody ticket={ticket} />
     </article>
   );
@@ -445,7 +445,7 @@ export function SprintBoardPage() {
   if (isError || !board) {
     return (
       <div className="space-y-4">
-        <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+        <p className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           {error instanceof ApiError ? error.message : "Sprint não encontrada."}
         </p>
         <Button variant="outline" onClick={() => navigate("/sprints")}>
@@ -497,7 +497,7 @@ export function SprintBoardPage() {
       </div>
 
       {readOnly && (
-        <div className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
+        <div className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
           Esta Sprint está encerrada. O quadro permanece disponível apenas para consulta.
         </div>
       )}

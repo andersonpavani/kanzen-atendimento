@@ -134,9 +134,11 @@ export function AppLayout() {
           data-testid="sidebar-brand"
           className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 border-b border-white/20 bg-sidebar px-4"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-            K
-          </span>
+          <img
+            src="/brand/logo-120.png"
+            alt=""
+            className="size-10 shrink-0 object-contain"
+          />
           <div className="leading-tight">
             <p className="text-sm font-semibold">Kanzen</p>
             <p className="text-xs whitespace-nowrap text-sidebar-foreground/60">
@@ -197,7 +199,7 @@ export function AppLayout() {
               data-testid="sidebar-brand"
               className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 border-b border-white/20 bg-sidebar px-4"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
                 K
               </span>
               <div className="leading-tight">
@@ -258,7 +260,7 @@ export function AppLayout() {
             >
               <Search className="size-4 shrink-0" />
               <span className="truncate">Pesquisar atendimentos...</span>
-              <kbd className="ml-auto hidden shrink-0 rounded border border-white/20 bg-black/10 px-1.5 py-0.5 font-mono text-[10px] text-sidebar-foreground/70 sm:inline">
+              <kbd className="ml-auto hidden shrink-0 rounded-md border border-white/20 bg-black/10 px-1.5 py-0.5 font-mono text-[10px] text-sidebar-foreground/70 sm:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -274,7 +276,7 @@ export function AppLayout() {
             >
               <Plus className="size-4 shrink-0" />
               <span className="hidden whitespace-nowrap min-[900px]:inline">Novo Atendimento</span>
-              <kbd className="hidden shrink-0 rounded border border-white/20 bg-black/10 px-1.5 py-0.5 font-mono text-[10px] text-sidebar-foreground/70 min-[900px]:inline">
+              <kbd className="hidden shrink-0 rounded-md border border-white/20 bg-black/10 px-1.5 py-0.5 font-mono text-[10px] text-sidebar-foreground/70 min-[900px]:inline">
                 Alt N
               </kbd>
             </button>
@@ -347,7 +349,7 @@ export function AppLayout() {
             {SHORTCUTS.map((shortcut) => (
               <div key={shortcut.keys} className="contents">
                 <dt>
-                  <kbd className="rounded border bg-muted px-2 py-0.5 font-mono text-xs whitespace-nowrap">
+                  <kbd className="rounded-md border bg-muted px-2 py-0.5 font-mono text-xs whitespace-nowrap">
                     {shortcut.keys}
                   </kbd>
                 </dt>

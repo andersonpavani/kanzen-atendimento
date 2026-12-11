@@ -36,7 +36,7 @@ function Highlighted({ text, term }: { text: string; term: string }) {
         part.match ? (
           <mark
             key={index}
-            className="rounded-sm bg-primary/20 px-0.5 text-foreground"
+            className="rounded-md bg-primary/20 px-0.5 text-foreground"
             data-testid="search-highlight"
           >
             {part.text}
@@ -232,7 +232,7 @@ export function GlobalSearch({
           {isFetching && normalized.length >= 2 && (
             <Spinner className="size-4 text-muted-foreground" />
           )}
-          <kbd className="hidden shrink-0 rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
+          <kbd className="hidden shrink-0 rounded-md border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
             Esc
           </kbd>
         </div>

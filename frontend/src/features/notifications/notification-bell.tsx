@@ -240,7 +240,7 @@ export function NotificationBell() {
         >
           <Bell className="size-4" />
           {unread > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold leading-4 text-white">
+            <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-md bg-destructive px-1 text-[10px] font-semibold leading-4 text-white">
               {unread > 99 ? "99+" : unread}
             </span>
           )}
@@ -310,7 +310,7 @@ export function NotificationBell() {
                     >
                       <p className="flex items-center gap-2 text-sm font-medium">
                         {!notification.is_read && (
-                          <span className="size-2 shrink-0 rounded-full bg-primary" />
+                          <span className="size-2 shrink-0 rounded-md bg-primary" />
                         )}
                         <span className="truncate">{notification.title}</span>
                       </p>

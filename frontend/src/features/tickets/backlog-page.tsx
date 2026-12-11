@@ -58,7 +58,7 @@ function TicketCard({
         }
       }}
       className={
-        "group relative cursor-pointer rounded-lg border bg-card p-4 shadow-sm transition-shadow outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring/50" +
+        "group relative cursor-pointer rounded-md border bg-card p-4 shadow-sm transition-shadow outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring/50" +
         (selected ? " border-primary ring-1 ring-primary/30" : "")
       }
     >
@@ -314,7 +314,7 @@ export function BacklogPage() {
       </div>
 
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
           <span className="font-medium">{selected.size} atendimento(s) selecionado(s)</span>
           <Button
             size="sm"
@@ -334,7 +334,7 @@ export function BacklogPage() {
       )}
 
       {isError && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           {error instanceof ApiError ? error.message : "Erro ao carregar o backlog."}
         </div>
       )}
@@ -342,7 +342,7 @@ export function BacklogPage() {
       {isLoading && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="rounded-lg border bg-card p-4">
+            <div key={index} className="rounded-md border bg-card p-4">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="mt-3 h-4 w-3/4" />
               <Skeleton className="mt-2 h-4 w-1/2" />
@@ -353,7 +353,7 @@ export function BacklogPage() {
       )}
 
       {!isLoading && data && data.items.length === 0 && (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed py-16 text-center">
+        <div className="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed py-16 text-center">
           <Inbox className="size-8 text-muted-foreground" />
           <p className="font-medium">Nenhum atendimento no backlog.</p>
           <p className="text-sm text-muted-foreground">

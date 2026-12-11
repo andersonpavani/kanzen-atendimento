@@ -56,7 +56,7 @@ function SprintStatusBadge({ status }: { status: SprintStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium",
         SPRINT_STATUS_CHIP[status],
       )}
     >
@@ -207,7 +207,7 @@ function CloseSprintDialog({
         {isLoading && <Skeleton className="h-24 w-full" />}
 
         {!isLoading && pending.length === 0 && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
             <p className="flex items-center gap-2 font-medium">
               <CheckCircle2 className="size-4" />
               Nenhuma pendência encontrada.
@@ -220,12 +220,12 @@ function CloseSprintDialog({
 
         {!isLoading && pending.length > 0 && (
           <div className="space-y-3">
-            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
               A Sprint não pode ser encerrada enquanto houver atendimentos não concluídos (incluindo
               cancelados). Transfira os {pending.length} atendimento(s) abaixo para o backlog ou
               para outra Sprint aberta.
             </p>
-            <ul className="max-h-64 divide-y overflow-y-auto rounded-lg border">
+            <ul className="max-h-64 divide-y overflow-y-auto rounded-md border">
               {pending.map((ticket) => (
                 <li key={ticket.id} className="flex items-center gap-3 p-3 text-sm">
                   <Link
@@ -398,7 +398,7 @@ export function SprintsPage() {
       </div>
 
       {isError && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           {error instanceof ApiError ? error.message : "Erro ao carregar as Sprints."}
         </div>
       )}
@@ -412,7 +412,7 @@ export function SprintsPage() {
       )}
 
       {!isLoading && data && data.items.length === 0 && (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed py-16 text-center">
+        <div className="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed py-16 text-center">
           <Layers className="size-8 text-muted-foreground" />
           <p className="font-medium">Nenhuma Sprint encontrada.</p>
           <p className="text-sm text-muted-foreground">
@@ -424,7 +424,7 @@ export function SprintsPage() {
       )}
 
       {!isLoading && data && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border bg-card">
+        <div className="overflow-x-auto rounded-md border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

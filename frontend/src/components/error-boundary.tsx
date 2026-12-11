@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <div className="w-full max-w-md rounded-lg border bg-card p-6 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-md border bg-card p-6 text-center shadow-sm">
           <h1 className="text-lg font-semibold">Não foi possível exibir esta página.</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Ocorreu um erro inesperado na interface. Recarregue a página para tentar novamente. Se o

@@ -82,7 +82,7 @@ export function ReopenDialog({
             type="button"
             onClick={() => setTarget("BACKLOG")}
             className={cn(
-              "flex items-start gap-2 rounded-lg border p-3 text-left text-sm transition-colors",
+              "flex items-start gap-2 rounded-md border p-3 text-left text-sm transition-colors",
               target === "BACKLOG" ? "border-primary bg-primary/5" : "hover:bg-muted/50",
             )}
           >
@@ -98,7 +98,7 @@ export function ReopenDialog({
             type="button"
             onClick={() => setTarget("SPRINT")}
             className={cn(
-              "flex items-start gap-2 rounded-lg border p-3 text-left text-sm transition-colors",
+              "flex items-start gap-2 rounded-md border p-3 text-left text-sm transition-colors",
               target === "SPRINT" ? "border-primary bg-primary/5" : "hover:bg-muted/50",
             )}
           >

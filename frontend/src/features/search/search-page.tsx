@@ -97,18 +97,18 @@ function ActiveFilters({
 }) {
   if (items.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-3 text-sm">
+    <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 p-3 text-sm">
       <span className="font-medium">Filtros ativos:</span>
       {items.map((item) => (
         <span
           key={item.key}
-          className="inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs"
+          className="inline-flex items-center gap-1 rounded-md border bg-background px-2 py-0.5 text-xs"
         >
           {item.label}
           <button
             type="button"
             aria-label={`Remover filtro ${item.label}`}
-            className="rounded-full text-muted-foreground hover:text-foreground"
+            className="rounded-md text-muted-foreground hover:text-foreground"
             onClick={() => onRemove(item.key)}
           >
             <X className="size-3" />
@@ -281,7 +281,7 @@ export function SearchPage() {
         </div>
       </div>
 
-      <section className="space-y-3 rounded-lg border bg-card p-4" aria-label="Filtros">
+      <section className="space-y-3 rounded-md border bg-card p-4" aria-label="Filtros">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <div className="space-y-1 xl:col-span-2">
             <Label htmlFor="search-q">Pesquisa livre</Label>
@@ -500,13 +500,13 @@ export function SearchPage() {
       />
 
       {isError && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           {error instanceof ApiError ? error.message : "Erro ao pesquisar atendimentos."}
         </div>
       )}
 
       {isLoading && (
-        <div className="space-y-2 rounded-lg border bg-card p-4">
+        <div className="space-y-2 rounded-md border bg-card p-4">
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton key={index} className="h-9 w-full" />
           ))}
@@ -514,7 +514,7 @@ export function SearchPage() {
       )}
 
       {!isLoading && data && data.items.length === 0 && (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-16 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-md border border-dashed py-16 text-center">
           <Search className="size-8 text-muted-foreground" />
           <p className="font-medium">Nenhum atendimento encontrado.</p>
           <p className="text-sm text-muted-foreground">
@@ -532,7 +532,7 @@ export function SearchPage() {
 
       {!isLoading && data && data.items.length > 0 && (
         <>
-          <div className="overflow-x-auto rounded-lg border bg-card">
+          <div className="overflow-x-auto rounded-md border bg-card">
             <Table>
               <TableHeader>
                 <TableRow>

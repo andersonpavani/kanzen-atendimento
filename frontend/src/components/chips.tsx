@@ -18,7 +18,7 @@ export function LabelChip({
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         info.chip,
         className,
       )}
@@ -34,7 +34,7 @@ export function StatusChip({ status, className }: { status: TicketStatus; classN
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex w-fit items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         STATUS_CHIP[status],
         className,
       )}

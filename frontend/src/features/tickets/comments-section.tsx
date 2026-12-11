@@ -88,7 +88,7 @@ export function CommentsSection({ ticket }: { ticket: Ticket }) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+      <div className="space-y-2 rounded-md border bg-muted/30 p-3">
         <Textarea
           value={content}
           maxLength={10_000}
@@ -126,7 +126,7 @@ export function CommentsSection({ ticket }: { ticket: Ticket }) {
       )}
 
       {data && data.items.length === 0 && (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-md border border-dashed py-10 text-center">
           <MessageSquare className="size-6 text-muted-foreground" />
           <p className="text-sm font-medium">Nenhum comentário ainda.</p>
           <p className="text-xs text-muted-foreground">
@@ -140,7 +140,7 @@ export function CommentsSection({ ticket }: { ticket: Ticket }) {
           {data.items.map((comment) => {
             const isAuthor = comment.user.id === user?.id;
             return (
-              <li key={comment.id} className="rounded-lg border bg-card p-3">
+              <li key={comment.id} className="rounded-md border bg-card p-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <p className="text-sm font-semibold">
                     {comment.user.name}

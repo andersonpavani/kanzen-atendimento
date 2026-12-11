@@ -116,7 +116,7 @@ function styleForMarks(marks: InlineRun["marks"]): { className: string; style: C
         className += " line-through";
         break;
       case "code":
-        className += " rounded bg-muted px-1 py-0.5 font-mono text-[0.7rem]";
+        className += " rounded-md bg-muted px-1 py-0.5 font-mono text-[0.7rem]";
         break;
       case "link":
         className += " text-primary underline underline-offset-2";

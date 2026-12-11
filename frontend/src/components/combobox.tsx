@@ -134,7 +134,7 @@ export function Combobox({
             <button
               type="button"
               aria-label="Limpar seleção"
-              className="absolute top-1/2 right-8 -translate-y-1/2 rounded-xs p-0.5 text-muted-foreground hover:text-foreground"
+              className="absolute top-1/2 right-8 -translate-y-1/2 rounded-md p-0.5 text-muted-foreground hover:text-foreground"
               onClick={() => onChange(null)}
             >
               <X className="size-3.5" />
@@ -182,7 +182,7 @@ export function Combobox({
                   key={option.value}
                   type="button"
                   className={cn(
-                    "flex w-full items-start gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none",
+                    "flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none",
                     index === safeIndex && "bg-accent",
                   )}
                   onMouseEnter={() => setActiveIndex(index)}

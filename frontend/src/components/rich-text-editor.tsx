@@ -127,7 +127,7 @@ function ColorMenu({
       >
         <span className="flex flex-col items-center leading-none" aria-hidden>
           <span className="text-[10px] font-bold">A</span>
-          <span className="mt-0.5 h-1 w-4 rounded-full" style={{ backgroundColor: "#2563eb" }} />
+          <span className="mt-0.5 h-1 w-4 rounded-md" style={{ backgroundColor: "#2563eb" }} />
         </span>
       </button>
       <div className="invisible absolute top-full left-0 z-20 mt-1 flex gap-1 rounded-md border bg-popover p-1 shadow-md group-hover:visible group-focus-within:visible">
@@ -137,7 +137,7 @@ function ColorMenu({
             type="button"
             title={color.label}
             aria-label={`${label}: ${color.label}`}
-            className="size-5 rounded-full border border-black/10"
+            className="size-5 rounded-md border border-black/10"
             style={{ backgroundColor: color.value }}
             onClick={() => onPick(color.value)}
           />

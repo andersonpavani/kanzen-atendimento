@@ -210,7 +210,7 @@ export function AttachmentsSection({ ticket }: { ticket: Ticket }) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+      <div className="space-y-3 rounded-md border bg-muted/30 p-3">
         <input
           ref={inputRef}
           type="file"
@@ -262,9 +262,9 @@ export function AttachmentsSection({ ticket }: { ticket: Ticket }) {
 
         {uploading && (
           <div className="space-y-1">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-2 w-full overflow-hidden rounded-md bg-muted">
               <div
-                className="h-full rounded-full bg-primary transition-all"
+                className="h-full rounded-md bg-primary transition-all"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -292,7 +292,7 @@ export function AttachmentsSection({ ticket }: { ticket: Ticket }) {
       )}
 
       {data && data.length === 0 && (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-md border border-dashed py-10 text-center">
           <Paperclip className="size-6 text-muted-foreground" />
           <p className="text-sm font-medium">Nenhum anexo.</p>
           <p className="text-xs text-muted-foreground">
@@ -302,7 +302,7 @@ export function AttachmentsSection({ ticket }: { ticket: Ticket }) {
       )}
 
       {data && data.length > 0 && (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-md border">
           {data.map((attachment) => {
             const Icon = CATEGORY_ICONS[attachment.category] ?? File;
             const canPreview = previewKind(attachment) !== null;

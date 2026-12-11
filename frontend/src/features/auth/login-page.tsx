@@ -1,7 +1,7 @@
 /** Tela de login: e-mail, senha, erros e indicador de carregamento. */
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Loader2, LockKeyhole } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/features/auth/auth-context";
@@ -38,9 +38,11 @@ export function LoginPage() {
       <div className="w-full max-w-sm">
         <Card className="shadow-lg">
           <CardHeader className="space-y-2 text-center">
-            <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <LockKeyhole className="size-5" />
-            </div>
+            <img
+              src="/brand/logo-120.png"
+              alt=""
+              className="mx-auto size-11 object-contain"
+            />
             <CardTitle className="text-xl">Kanzen</CardTitle>
             <CardDescription>Gestão de Atendimentos — faça login para continuar</CardDescription>
           </CardHeader>
