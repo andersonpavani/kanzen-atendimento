@@ -5,13 +5,13 @@
  * anteriores da mesma empresa (busca parcial, sem diferenciar maiúsculas).
  * O usuário pode selecionar uma sugestão ou digitar um nome novo.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, UserRound } from "lucide-react";
 
 import { ticketsService } from "@/services/tickets.service";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { useDebounced } from "@/lib/use-debounced";
 
 interface RequesterInputProps {
@@ -32,6 +32,7 @@ export function RequesterInput({
   disabled = false,
 }: RequesterInputProps) {
   const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLDivElement>(null);
   const debouncedValue = useDebounced(value, 250);
 
   const { data, isLoading: loading } = useQuery({
@@ -54,8 +55,8 @@ export function RequesterInput({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <div className="relative">
-        <PopoverTrigger asChild>
-          <div className="relative">
+        <PopoverAnchor asChild>
+          <div ref={anchorRef} className="relative">
             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               id={id}
@@ -64,18 +65,31 @@ export function RequesterInput({
               placeholder={placeholder}
               className="pl-9"
               autoComplete="off"
-              onChange={(event) => onChange(event.target.value)}
+              aria-expanded={open}
+              aria-autocomplete="list"
+              onChange={(event) => {
+                onChange(event.target.value);
+                setOpen(true);
+              }}
+              onClick={() => setOpen(true)}
               onFocus={() => setOpen(true)}
-              onBlur={() => window.setTimeout(() => setOpen(false), 120)}
             />
           </div>
-        </PopoverTrigger>
+        </PopoverAnchor>
       </div>
 
       <PopoverContent
         className="w-[var(--radix-popover-trigger-width)] p-0"
         align="start"
         onOpenAutoFocus={(event) => event.preventDefault()}
+        onInteractOutside={(event) => {
+          // O clique que dá foco ao input não pode ser interpretado como
+          // clique fora (o anchor não é o Trigger do Radix).
+          const target = event.target as Node | null;
+          if (target && anchorRef.current?.contains(target)) {
+            event.preventDefault();
+          }
+        }}
       >
         <div className="border-b px-3 py-2 text-xs text-muted-foreground">
           {clientId

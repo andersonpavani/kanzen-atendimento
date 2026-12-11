@@ -366,14 +366,16 @@ export function RichTextView({
   });
 
   useEffect(() => {
-    if (!editor || !content) return;
+    if (!editor || editor.isDestroyed || !content) return;
     const current = JSON.stringify(editor.getJSON());
-    if (current !== JSON.stringify(content)) {
+    if (current !== JSON.stringify(content) && !editor.isDestroyed) {
       editor.commands.setContent(content, { emitUpdate: false });
     }
   }, [editor, content]);
 
-  if (!editor) {
+  // O React StrictMode desmonta/monta o efeito do Tiptap; durante essa janela
+  // o editor pode ter sido destruído. Nunca acessar `commands` nesse estado.
+  if (!editor || editor.isDestroyed) {
     return <div className="min-h-8 animate-pulse rounded-md bg-muted" aria-hidden />;
   }
 

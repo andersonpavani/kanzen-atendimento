@@ -203,6 +203,7 @@ export function RichTextCardDescription({
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pointerOnTrigger = useRef(false);
   const pointerOnContent = useRef(false);
+  const openedByHover = useRef(false);
 
   function clearTimers() {
     if (closeTimer.current) {
@@ -220,7 +221,10 @@ export function RichTextCardDescription({
   function scheduleOpen() {
     clearTimers();
     hoverTimer.current = setTimeout(() => {
-      if (pointerOnTrigger.current) setOpen(true);
+      if (pointerOnTrigger.current) {
+        openedByHover.current = true;
+        setOpen(true);
+      }
     }, 180);
   }
 
@@ -255,9 +259,13 @@ export function RichTextCardDescription({
         <button
           type="button"
           title="Ver descrição completa"
-          className={cn("block w-full cursor-help text-left", className)}
+          className={cn(
+            "block w-full cursor-help rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+            className,
+          )}
           onClick={(event) => {
             stopCardNavigation(event);
+            openedByHover.current = false;
             setOpen(true);
           }}
           onPointerEnter={() => {
@@ -287,6 +295,13 @@ export function RichTextCardDescription({
         align="start"
         sideOffset={6}
         className="max-h-80 w-80 overflow-y-auto sm:w-96"
+        onCloseAutoFocus={(event) => {
+          // Aberto por hover: não devolver o foco ao gatilho, senão a descrição
+          // fica com anel de foco azul mesmo sem o usuário ter clicado nela.
+          if (openedByHover.current) {
+            event.preventDefault();
+          }
+        }}
         onPointerEnter={() => {
           pointerOnContent.current = true;
           clearTimers();

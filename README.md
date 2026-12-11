@@ -131,7 +131,7 @@ comentários encadeados, anexos em comentários, menções, integração S3 e da
 | Atalhos `Ctrl+K`, `Alt+N/B/S/P` e diálogo de ajuda | ✅ |
 | Índices GIN/trigram normalizados + consulta com `UNION` indexada | ✅ (`0007_search`) |
 | Benchmark de pesquisa (20 mil atendimentos) | ✅ p50 7,26 ms |
-| Testes E2E Playwright (login, pesquisa, filtros, recentes, criação, Kanban, autorização) | ✅ 11 testes (13 cenários) |
+| Testes E2E Playwright (login, pesquisa, filtros, recentes, criação, Kanban, autorização) | ✅ 12 testes (14 cenários) |
 | Correção do refresh duplicado no bootstrap (StrictMode/abas) | ✅ |
 | README + `docs/pesquisa_global.md` + relatório da fase | ✅ |
 
@@ -467,7 +467,7 @@ cd ../backend
   privacidade, leitura e persistência), WebSocket (autenticação, múltiplas conexões,
   isolamento, reconexão e desativação de usuário) e constraints de banco.
 - Frontend: **13 testes** Vitest (CNPJ, rich text, destaque de pesquisa e recentes).
-- E2E: **11 testes** Playwright (13 cenários cobertos: login, acesso negado a ADMIN por
+- E2E: **12 testes** Playwright (14 cenários cobertos: login, acesso negado a ADMIN por
   OPERATOR, pesquisa por
   número/cliente/CNPJ/solicitante/descrição, abertura de resultado, recentes, concluídos e
   cancelados, filtros combinados + URL + limpeza, paginação, criação de atendimento e

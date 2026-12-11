@@ -51,9 +51,14 @@ test.describe("atendimentos", () => {
   test("cria atendimento pela interface", async ({ page, request }) => {
     const token = await apiToken(request, ADMIN);
     const suffix = unique("criacao");
-    await createClient(request, token, {
+    const client = await createClient(request, token, {
       legal_name: `Cliente Criação ${suffix} Ltda`,
       trade_name: `Criação ${suffix}`,
+    });
+    const requesterHistory = `Histórico ${suffix}`;
+    await createTicket(request, token, client.id, {
+      requester: requesterHistory,
+      description: description(`Atendimento anterior ${suffix}.`),
     });
 
     await login(page);
@@ -68,18 +73,66 @@ test.describe("atendimentos", () => {
       .getByRole("button", { name: new RegExp(`Cliente Criação ${suffix} Ltda`) })
       .click();
 
-    await page.getByPlaceholder("Nome do solicitante").fill(`Solicitante ${suffix}`);
+    await page.getByPlaceholder("Nome do solicitante").click();
+    await expect(page.getByText("Solicitantes usados neste cliente")).toBeVisible();
+    // Regressão: o popover não pode fechar sozinho logo após o primeiro clique.
+    await page.waitForTimeout(700);
+    await expect(page.getByText("Solicitantes usados neste cliente")).toBeVisible();
+    await page.getByRole("button", { name: new RegExp(requesterHistory) }).click();
+    await expect(page.getByPlaceholder("Nome do solicitante")).toHaveValue(requesterHistory);
+
+    // Após selecionar, o input continua focado; um novo clique deve reabrir a lista.
+    await page.getByPlaceholder("Nome do solicitante").click();
+    await expect(page.getByText("Solicitantes usados neste cliente")).toBeVisible();
+    await page.keyboard.press("Escape");
+
     await page.locator(".ProseMirror").fill(`Descrição criada pela interface ${suffix}.`);
 
     await page.getByRole("button", { name: "Criar atendimento" }).click();
     await expect(page).toHaveURL(/\/tickets\/[0-9a-f-]+$/);
     await expect(page.getByRole("heading", { name: /ATD-\d{4}-\d{6}/ })).toBeVisible();
-    await expect(page.getByText(`Solicitante ${suffix}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(requesterHistory, { exact: true })).toBeVisible();
 
     await page.goto("/backlog");
     await expect(
       page.getByText(`Cliente Criação ${suffix} Ltda`).first(),
     ).toBeVisible();
+  });
+
+  test("hover na descrição abre o popover sem quebrar a tela", async ({ page, request }) => {
+    const token = await apiToken(request, ADMIN);
+    const suffix = unique("hover");
+    const client = await createClient(request, token, {
+      legal_name: `Cliente Hover ${suffix} Ltda`,
+      trade_name: `Hover ${suffix}`,
+    });
+    await createTicket(request, token, client.id, {
+      requester: `Solicitante Hover ${suffix}`,
+      description: description(`Descrição do card para hover ${suffix}.`),
+      label: "DUVIDA",
+    });
+
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+
+    await login(page);
+    const trigger = page.getByTitle("Ver descrição completa").first();
+    await trigger.waitFor();
+    await trigger.hover();
+
+    await expect(page.getByText("Descrição", { exact: true })).toBeVisible();
+
+    // Ao sair com o mouse, o popover fecha e o gatilho não deve ficar com foco
+    // (o Radix devolvia o foco e a descrição ganhava um anel azul).
+    await page.mouse.move(30, 400);
+    await expect(page.getByText("Descrição", { exact: true })).toHaveCount(0);
+    await expect(trigger).not.toBeFocused();
+
+    await expect(page.getByText("Não foi possível exibir esta página.")).toHaveCount(0);
+    expect(errors.filter((line) => line.includes("commands"))).toEqual([]);
   });
 
   test("movimenta card no Kanban de A fazer para Em desenvolvimento", async ({

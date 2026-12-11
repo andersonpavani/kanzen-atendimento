@@ -19,7 +19,7 @@ A Fase 6 evoluiu a experiência de uso sem reescrever o domínio existente:
 - Pesquisa **sem diferenciação de acentos**, com índices GIN/trigram normalizados.
 - Atendimentos recentes no cabeçalho (limite 8, sem duplicidade, por dispositivo).
 - Atalhos globais documentados e botão de novo atendimento no cabeçalho.
-- 11 testes E2E com Playwright em banco isolado, cobrindo os cenários prioritários.
+- 12 testes E2E com Playwright em banco isolado, cobrindo os cenários prioritários.
 - Correção de uma falha de sessão no bootstrap (refresh duplicado em StrictMode).
 
 Nenhuma funcionalidade existente foi removida e nenhuma regra de negócio foi criada por
@@ -103,6 +103,10 @@ Principais achados:
 - Escape de curingas de `LIKE` também na pesquisa de clientes.
 - Ajuste de layout do cabeçalho: o campo de pesquisa global não fica mais sob o bloco da
   marca do menu lateral; há teste E2E de regressão comparando as coordenadas dos elementos.
+- Correção de corrida no `RichTextView` (Tiptap somente leitura): durante o ciclo de
+  montagem/desmontagem do popover, o editor podia ser destruído e o acesso a `commands`
+  quebrava a árvore React. O componente agora ignora editores nulos/destruídos e há teste
+  E2E cobrindo o hover na descrição do card.
 
 ## 4. Arquivos e módulos alterados
 
@@ -156,7 +160,7 @@ Validada em banco vazio e populado, com `upgrade → downgrade → upgrade` e
 | --- | --- |
 | Pytest | **318 passed** (307 anteriores + 11 novos) |
 | Vitest | **13 passed** (6 anteriores + 7 novos) |
-| Playwright E2E | **11 passed** |
+| Playwright E2E | **12 passed** |
 | Ruff lint | Sem erros |
 | Ruff format check | 102 arquivos formatados |
 | ESLint | 0 erros, 4 warnings de fast-refresh (padrão shadcn) |
@@ -166,7 +170,7 @@ Validada em banco vazio e populado, com `upgrade → downgrade → upgrade` e
 | Migrations | `0007` upgrade/downgrade/upgrade OK |
 | `npm audit` | 0 vulnerabilidades |
 
-Cenários cobertos (agrupados em 11 testes):
+Cenários cobertos (agrupados em 12 testes):
 
 1. Login.
 2. Abertura da pesquisa global.
@@ -181,6 +185,7 @@ Cenários cobertos (agrupados em 11 testes):
 11. Criação de atendimento.
 12. Movimentação no Kanban.
 13. Acesso negado à administração para OPERATOR.
+14. Hover na descrição do card abre o popover de rich text sem erro de renderização.
 
 ## 7. Desempenho da pesquisa
 
