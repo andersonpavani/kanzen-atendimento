@@ -630,3 +630,16 @@ documentam o que já existia.
   nomes/CNPJs únicos.
 - A massa de benchmark usa banco separado `kanzen_perf` e é removida ao final (opcional
   `--keep`).
+
+### 14.9. Tema visual (paleta Arctic reflection)
+
+- A identidade visual passou a usar a paleta **Arctic reflection**:
+  `#5289AD` (primário), `#243C4C` (menu/cabeçalho e texto forte), `#ACBCBF`
+  (secundário/bordas), `#F4FCFB` (fundo) e `#698696` (texto secundário).
+- As cores foram aplicadas apenas pelos tokens CSS em `frontend/src/index.css`
+  (`--background`, `--primary`, `--sidebar`, `--border`, `--muted`, etc.), sem alteração de
+  layout, espaçamento ou componentes.
+- Variações claras/escuras foram derivadas da paleta para manter contraste e legibilidade
+  (texto secundário, bordas, estados de hover e tema escuro).
+- Cores semânticas de etiquetas/situações (dúvida, correção, urgência etc.) foram mantidas
+  para preservar o significado definido na especificação.
