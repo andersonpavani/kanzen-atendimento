@@ -19,6 +19,9 @@ const ClientDetailPage = lazy(() =>
 const ClientsPage = lazy(() =>
   import("@/features/clients/clients-page").then((m) => ({ default: m.ClientsPage })),
 );
+const SearchPage = lazy(() =>
+  import("@/features/search/search-page").then((m) => ({ default: m.SearchPage })),
+);
 const EditTicketPage = lazy(() =>
   import("@/features/tickets/edit-ticket-page").then((m) => ({ default: m.EditTicketPage })),
 );
@@ -113,6 +116,7 @@ export function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to="/backlog" replace />} />
             <Route path="/backlog" element={<BacklogPage />} />
+            <Route path="/search" element={<SearchPage />} />
             <Route path="/sprints" element={<SprintsPage />} />
             <Route path="/sprints/:id" element={<SprintBoardPage />} />
             <Route path="/tickets/new" element={<NewTicketPage />} />

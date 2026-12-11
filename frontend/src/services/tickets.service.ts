@@ -10,6 +10,7 @@ import type {
   TicketLabel,
   TicketLocation,
   TicketMoveInput,
+  TicketQuickSearchResponse,
   TicketReopenInput,
   TicketStatus,
 } from "@/types";
@@ -19,7 +20,10 @@ export interface TicketListParams {
   page?: number;
   limit?: number;
   search?: string;
+  number?: string;
+  requester?: string;
   client_id?: string;
+  sprint_id?: string;
   label?: TicketLabel;
   assignee_id?: string;
   status?: TicketStatus;
@@ -60,6 +64,16 @@ function buildQuery(params: object): string {
 export const ticketsService = {
   async list(params: TicketListParams = {}): Promise<Page<Ticket>> {
     return apiFetch<Page<Ticket>>(`/tickets${buildQuery(params)}`);
+  },
+
+  /** Resultados rápidos do palette global (limite máximo de 10 no backend). */
+  async quickSearch(
+    term: string,
+    params: { limit?: number } = {},
+  ): Promise<TicketQuickSearchResponse> {
+    return apiFetch<TicketQuickSearchResponse>(
+      `/tickets/quick-search${buildQuery({ q: term, ...params })}`,
+    );
   },
 
   async backlog(params: BacklogListParams = {}): Promise<Page<Ticket>> {

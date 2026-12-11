@@ -1,9 +1,10 @@
 # Kanzen — Estado do Projeto
 
-**Versão:** 1.0 (consolidação da Fase 5)  
-**Data:** 10/12/2026  
-**Status:** funcionalidades das Fases 1–4 consolidadas, auditadas e preparadas para operação
-interna. Fase 6 **não iniciada**.
+**Versão:** 1.1 (consolidação da Fase 6)
+
+**Data:** 10/12/2026
+**Status:** Fases 1–6 concluídas. Pesquisa global, pesquisa avançada, atendimentos recentes e
+testes E2E implementados. Classificação da Fase 6: **APTO COM RESSALVAS** para uso interno.
 
 ## 1. Visão geral
 
@@ -27,6 +28,7 @@ Stack mantida (sem troca de tecnologia):
 | 3 | Sprints, Kanban, movimentações, conclusão/reabertura | Concluída |
 | 4 | Comentários, anexos, notificações e WebSocket | Concluída |
 | 5 | Auditoria, segurança, qualidade, backup/restauração, Docker de produção e documentação | Concluída |
+| 6 | Pesquisa global, pesquisa avançada, recentes, atalhos e testes E2E | Concluída |
 
 ## 3. Arquitetura
 
@@ -47,18 +49,20 @@ Navegador ──► Nginx/Vite ──/api──► FastAPI ──► PostgreSQL
 
 | Verificação | Resultado |
 | --- | --- |
-| Pytest backend | **307 testes passando** |
-| Vitest frontend | **6 testes passando** |
+| Pytest backend | **317 testes passando** |
+| Vitest frontend | **13 testes passando** |
+| Playwright E2E | **11 testes passando** (13 cenários cobertos; banco `kanzen_e2e`) |
 | Ruff lint/format | Sem erros |
 | TypeScript (`tsc -b`) | Sem erros |
 | Build de produção (`vite build`) | Sucesso; code splitting por rota |
 | `npm audit` / `pip-audit` | 0 vulnerabilidades conhecidas |
 | `alembic check` | Sem drift entre models e banco |
-| Migrations | `0001`–`0006` aplicadas em banco vazio e existente; `0006` reversível |
+| Migrations | `0001`–`0007` aplicadas; `0007` com upgrade/downgrade/re-upgrade |
 | Docker Compose (dev) | Serviços healthy, migrations automáticas |
-| Docker Compose (prod) | Imagens construídas e stack healthy |
+| Docker Compose (prod) | Imagens construídas e stack healthy (Fase 5; sem alteração de infra na 6) |
 | Restauração real | Executada em ambiente isolado, com validação de dados e anexo |
 | Teste de carga | 40 atendimentos, 8 concorrentes, 0 erros |
+| Benchmark de pesquisa | 20.000 atendimentos: quick search p50 **7,26 ms** |
 
 Resultados detalhados de carga e restauração:
 [`backup_e_restauracao.md`](backup_e_restauracao.md).
@@ -82,6 +86,19 @@ Total: 1,398 s (~28,6 atendimentos/s completos no cenário), **0 erros**. Numera
 40 atendimentos, 40 números distintos, sequência 1–40 sem duplicidade. O gargalo observado
 é o lock da Sprint nas movimentações (esperado e serializado), não o banco.
 
+### 4.2. Pesquisa global (Fase 6)
+
+Massa sintética de 20.000 atendimentos (`scripts/search_benchmark.py`):
+
+| Operação | Antes | Depois |
+| --- | --- | --- |
+| `quick_search` p50 / p95 | 212,70 / 218,04 ms | **7,26 / 9,55 ms** |
+| `list_tickets(search=…)` p50 | 232,43 ms | **17,64 ms** |
+| `EXPLAIN ANALYZE` busca seletiva | 76,73 ms (Seq Scan) | **2,52 ms** (BitmapOr trigram) |
+
+Detalhes em [`pesquisa_global.md`](pesquisa_global.md) e
+[`relatorio_fase6.md`](relatorio_fase6.md).
+
 ## 5. Segurança consolidada
 
 - Access token em memória; refresh token em cookie `HttpOnly`, `SameSite=Strict`, `Secure`
@@ -101,40 +118,43 @@ Total: 1,398 s (~28,6 atendimentos/s completos no cenário), **0 erros**. Numera
 
 ## 6. Limitações conhecidas (aceitas nesta versão)
 
-1. **Sem testes E2E de navegador** (não há Playwright no projeto). Os fluxos são cobertos
-   por testes de API e testes unitários de frontend; a interface foi validada manualmente
-   e via build.
-2. **Um único worker Uvicorn** em produção. O hub WebSocket e o rate limiter são em memória;
+1. **Um único worker Uvicorn** em produção. O hub WebSocket e o rate limiter são em memória;
    escalar horizontalmente exigiria backend compartilhado (ex.: Redis) — fora do escopo.
-3. **Sem S3**: armazenamento local em volume, atrás da interface `StorageBackend`.
-4. **Senha mínima de 4 caracteres**, sem complexidade, por decisão registrada da Fase 1.
-5. **Sem reabertura de Sprint** e sem datas planejadas de Sprint (regra das fases anteriores).
-6. **Auditoria de Sprint excluída** permanece no banco, mas não há tela global para consultá-la.
-7. **Sem dashboard, indicadores, relatórios, e-mail ou WhatsApp** (fora do escopo).
-8. O repositório Git ainda não possui commit inicial; recomenda-se versionar o estado atual
-   antes de iniciar a Fase 6.
-9. As listagens (backlog/Kanban/pesquisa) retornam a descrição completa de cada card para
-   prévia/popover. Com descrições próximas do limite de 400 KB e lotes grandes, o payload
-   pode crescer. O cenário medido não apresentou gargalo; se o uso real crescer, avaliar um
-   campo de prévia separado (mudança de contrato) ou busca da descrição sob demanda.
+2. **Sem S3**: armazenamento local em volume, atrás da interface `StorageBackend`.
+3. **Senha mínima de 4 caracteres**, sem complexidade, por decisão registrada da Fase 1.
+4. **Sem reabertura de Sprint** e sem datas planejadas de Sprint (regra das fases anteriores).
+5. **Auditoria de Sprint excluída** permanece no banco, mas não há tela global para consultá-la.
+6. **Sem dashboard, indicadores, relatórios, e-mail ou WhatsApp** (fora do escopo).
+7. As listagens de backlog/Kanban ainda retornam a descrição completa de cada card para
+   prévia. A **pesquisa rápida** já usa um contrato enxuto (`quick-search`); se o volume de
+   cards/descrições crescer, avaliar prévia separada nas demais listagens.
+8. **Testes E2E exigem PostgreSQL local e Chromium**; não há pipeline de CI no repositório.
+9. **Tela “Meu perfil”** (sugestão de menu da especificação) não foi implementada por falta de
+   requisito funcional definido.
+10. O histórico de recentes é **local ao navegador** (por dispositivo), por decisão de
+    arquitetura da Fase 6.
 
 ## 7. Pendências e riscos residuais
 
 | Item | Severidade | Situação |
 | --- | --- | --- |
-| Testes E2E de navegador | MÉDIO | Pendente; requer infraestrutura Playwright |
+| Testes E2E em pipeline de CI | MÉDIO | Implementados e executados localmente; o repositório não possui CI |
 | Backup agendado por cron/systemd | BAIXO | Scripts prontos; agendamento é operacional |
 | Limpeza automática de tokens/anexos | BAIXO | CLI disponível; pode ser agendada |
 | Consulta global de auditoria de Sprint excluída | BAIXO | Dado preservado no banco |
 | Escala horizontal do WebSocket | BAIXO | Documentado; arquitetura atual é monoprocesso |
 | Dependência de proxy TLS em produção | MÉDIO | Documentado em `implantacao.md` |
+| Smoke test do Compose de produção após a Fase 6 | BAIXO | Nenhuma mudança de infra; recomendado no deploy |
 
 ## 8. Documentos relacionados
 
 - [`especificacao_funcional_tecnica.md`](especificacao_funcional_tecnica.md) — fonte oficial.
 - [`decisoes_e_arquitetura.md`](decisoes_e_arquitetura.md) — decisões técnicas.
 - [`diagnostico_fase5.md`](diagnostico_fase5.md) — auditoria inicial da Fase 5.
-- [`relatorio_fase5.md`](relatorio_fase5.md) — relatório técnico final e classificação.
+- [`relatorio_fase5.md`](relatorio_fase5.md) — relatório técnico final da Fase 5.
+- [`diagnostico_fase6.md`](diagnostico_fase6.md) — auditoria inicial da Fase 6.
+- [`pesquisa_global.md`](pesquisa_global.md) — pesquisa global, avançada, recentes e atalhos.
+- [`relatorio_fase6.md`](relatorio_fase6.md) — relatório técnico final da Fase 6.
 - [`implantacao.md`](implantacao.md) — instalação, produção e atualização.
 - [`operacao.md`](operacao.md) — operação diária e administração.
 - [`backup_e_restauracao.md`](backup_e_restauracao.md) — backup, retenção e restauração.

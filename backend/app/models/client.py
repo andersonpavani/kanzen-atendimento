@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Index, String, func
+from sqlalchemy import Boolean, DateTime, Index, String, column, func
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import Uuid
 
@@ -16,16 +16,16 @@ class Client(Base):
     __table_args__ = (
         Index("uq_clients_cnpj", "cnpj", unique=True),
         Index(
-            "ix_clients_legal_name_trgm",
-            "legal_name",
+            "ix_clients_legal_name_search",
+            func.kanzen_unaccent(func.lower(column("legal_name"))).label("legal_name_search"),
             postgresql_using="gin",
-            postgresql_ops={"legal_name": "gin_trgm_ops"},
+            postgresql_ops={"legal_name_search": "gin_trgm_ops"},
         ),
         Index(
-            "ix_clients_trade_name_trgm",
-            "trade_name",
+            "ix_clients_trade_name_search",
+            func.kanzen_unaccent(func.lower(column("trade_name"))).label("trade_name_search"),
             postgresql_using="gin",
-            postgresql_ops={"trade_name": "gin_trgm_ops"},
+            postgresql_ops={"trade_name_search": "gin_trgm_ops"},
         ),
         Index(
             "ix_clients_cnpj_trgm",

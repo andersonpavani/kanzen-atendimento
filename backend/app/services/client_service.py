@@ -10,6 +10,7 @@ from app.core.exceptions import ConflictError, NotFoundError
 from app.models.client import Client
 from app.schemas.client import ClientCreate, ClientRead, ClientUpdate
 from app.schemas.common import Page, paginate
+from app.utils.search import only_digits, search_like
 
 SORTABLE_COLUMNS = {
     "legal_name": Client.legal_name,
@@ -17,11 +18,6 @@ SORTABLE_COLUMNS = {
     "cnpj": Client.cnpj,
     "created_at": Client.created_at,
 }
-
-
-def _ilike(column: object, term: str) -> object:
-    escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    return column.ilike(f"%{escaped}%", escape="\\")  # type: ignore[attr-defined]
 
 
 def get_client(db: Session, client_id: UUID) -> Client:
@@ -44,11 +40,11 @@ def list_clients(
     stmt = select(Client)
     if search:
         conditions = [
-            _ilike(Client.legal_name, search),
-            _ilike(Client.trade_name, search),
+            search_like(Client.legal_name, search),
+            search_like(Client.trade_name, search),
         ]
-        digits = "".join(ch for ch in search if ch.isdigit())
-        if digits:
+        digits = only_digits(search)
+        if digits and not any(char.isalpha() for char in search):
             conditions.append(Client.cnpj.like(f"%{digits}%"))
         stmt = stmt.where(or_(*conditions))
     if is_active is not None:

@@ -23,6 +23,7 @@ from app.schemas.ticket import (
     TicketCreate,
     TicketMove,
     TicketMoveToSprint,
+    TicketQuickSearchResponse,
     TicketRead,
     TicketReopen,
     TicketTransferSprint,
@@ -49,7 +50,20 @@ def list_tickets(
         max_length=255,
         description="Pesquisa por número, cliente, CNPJ, solicitante ou descrição.",
     ),
+    number: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=30,
+        description="Filtro parcial pelo número do atendimento.",
+    ),
+    requester: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=200,
+        description="Filtro parcial pelo nome do solicitante.",
+    ),
     client_id: UUID | None = Query(default=None),
+    sprint_id: UUID | None = Query(default=None),
     label: TicketLabel | None = Query(default=None, description="Etiqueta (código fixo)."),
     assignee_id: UUID | None = Query(default=None),
     status_filter: TicketStatus | None = Query(default=None, alias="status"),
@@ -68,7 +82,10 @@ def list_tickets(
         page=pagination.page,
         limit=pagination.limit,
         search=search,
+        number=number,
+        requester=requester,
         client_id=client_id,
+        sprint_id=sprint_id,
         label=label,
         assignee_id=assignee_id,
         status=status_filter,
@@ -79,6 +96,21 @@ def list_tickets(
         completed_to=completed_to,
         sort=sort,
     )
+
+
+@router.get("/quick-search", response_model=TicketQuickSearchResponse)
+def quick_search(
+    q: str = Query(
+        min_length=2,
+        max_length=120,
+        description="Termo da pesquisa rápida (número, cliente, solicitante ou descrição).",
+    ),
+    limit: int = Query(default=8, ge=1, le=10, description="Máximo de resultados rápidos."),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> TicketQuickSearchResponse:
+    """Resultados rápidos e enxutos para o palette de pesquisa global."""
+    return ticket_service.quick_search(db, term=q, limit=limit)
 
 
 @router.post("", response_model=TicketRead, status_code=status.HTTP_201_CREATED)

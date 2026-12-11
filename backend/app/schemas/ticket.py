@@ -21,9 +21,11 @@ __all__ = [
     "TicketMoveToSprint",
     "TicketRead",
     "TicketReopen",
+    "TicketSearchItem",
     "TicketSummary",
     "TicketTransferSprint",
     "TicketUpdate",
+    "TicketQuickSearchResponse",
     "UserRef",
 ]
 
@@ -69,6 +71,36 @@ class TicketSummary(BaseModel):
     assignee: UserRef | None
     created_at: datetime
     completed_at: datetime | None
+
+
+class TicketSearchItem(BaseModel):
+    """Item enxuto da pesquisa rápida global.
+
+    Não inclui a descrição JSONB completa nem anexos — apenas os dados
+    necessários para identificar o atendimento e um trecho da descrição.
+    """
+
+    id: UUID
+    number: str
+    client: ClientRef
+    requester: str
+    label: TicketLabel
+    status: TicketStatus
+    location: TicketLocation
+    assignee: UserRef | None
+    sprint: SprintRef | None
+    description_snippet: str
+    created_at: datetime
+    updated_at: datetime
+    completed_at: datetime | None
+    cancelled_at: datetime | None
+
+
+class TicketQuickSearchResponse(BaseModel):
+    """Resultado limitado da pesquisa rápida e o total de correspondências."""
+
+    items: list[TicketSearchItem]
+    total: int
 
 
 def _clean_text(value: str, field: str) -> str:

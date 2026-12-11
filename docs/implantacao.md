@@ -154,8 +154,12 @@ réplicas do backend simultaneamente: o projeto é dimensionado para **uma inst�
 ### 5.3. Rollback
 
 - Prefira restaurar o backup pré-atualização (banco + anexos) e a imagem/commit anterior.
-- Migrations da Fase 5 são **aditivas** (`0006_integrity` adiciona constraints); o
-  downgrade existe, mas deve ser usado apenas com backup e com a aplicação parada.
+- As migrations recentes são **aditivas** (`0006_integrity` adiciona constraints;
+  `0007_search` adiciona extensão/função/índices). O downgrade existe, mas deve ser usado
+  apenas com backup e com a aplicação parada.
+- A `0007_search` recria índices trigram; em bases grandes a criação pode levar alguns
+  segundos e bloquear escrita durante a migration. Faça a atualização em janela de
+  manutenção e com backup.
 - Nunca use `docker compose down -v` em produção: isso apaga PostgreSQL e anexos.
 
 ### 5.4. Migrations existentes
@@ -168,6 +172,11 @@ réplicas do backend simultaneamente: o projeto é dimensionado para **uma inst�
 | `0004_sprints_kanban` | Sprints, posição, ciclos de conclusão, auditoria |
 | `0005_comments_files_notifs` | comentários, anexos, notificações |
 | `0006_integrity` | constraints de ciclo de vida (responsável/conclusão/cancelamento) |
+| `0007_search` | `unaccent`, função `kanzen_unaccent`, índices normalizados de pesquisa |
+
+A `0007_search` exige a extensão `unaccent`, incluída na imagem oficial do PostgreSQL e
+criada automaticamente pela migration. Confirme com `alembic current` (deve mostrar
+`0007_search (head)`) após a atualização.
 
 ## 6. Volumes e dados persistentes
 

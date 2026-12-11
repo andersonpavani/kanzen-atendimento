@@ -2,19 +2,22 @@
 
 Aplicação web interna para a **Kanzen Informática Ltda.** — cadastro de clientes e gestão de
 atendimentos técnicos. Este repositório contém as **Fases 1 (Fundação)**, **2 (Núcleo de
-Atendimentos e Backlog)**, **3 (Sprints e quadro Kanban)** e **4 (Comentários, Anexos e
-Notificações)** concluídas, além da **Fase 5 (Consolidação, Qualidade, Segurança e Preparação
-para Produção)**: auditoria funcional, endurecimento de autenticação/WebSocket/uploads,
-logging estruturado, health checks, constraints de integridade, imagens Docker de produção,
-scripts de backup/restauração testados e documentação operacional.
+Atendimentos e Backlog)**, **3 (Sprints e quadro Kanban)**, **4 (Comentários, Anexos e
+Notificações)**, **5 (Consolidação, Qualidade, Segurança e Preparação para Produção)** e
+**6 (Pesquisa Global, Produtividade e Evolução Funcional)** concluídas: auditoria funcional,
+endurecimento de autenticação/WebSocket/uploads, logging estruturado, health checks,
+constraints de integridade, imagens Docker de produção, scripts de backup/restauração
+testados, pesquisa global/avançada com índices normalizados, atendimentos recentes, atalhos
+e testes E2E com Playwright.
 
 > Fonte oficial de requisitos: [`docs/especificacao_funcional_tecnica.md`](docs/especificacao_funcional_tecnica.md)
 > — não alterar; decisões técnicas complementares em [`docs/decisoes_e_arquitetura.md`](docs/decisoes_e_arquitetura.md).
 >
-> **Documentação da Fase 5:** [estado do projeto](docs/estado_projeto.md) ·
-> [implantação](docs/implantacao.md) · [operação](docs/operacao.md) ·
-> [backup e restauração](docs/backup_e_restauracao.md) ·
-> [diagnóstico](docs/diagnostico_fase5.md) · [relatório final](docs/relatorio_fase5.md).
+> **Documentação:** [estado do projeto](docs/estado_projeto.md) ·
+> [pesquisa global](docs/pesquisa_global.md) · [implantação](docs/implantacao.md) ·
+> [operação](docs/operacao.md) · [backup e restauração](docs/backup_e_restauracao.md) ·
+> [diagnóstico Fase 5](docs/diagnostico_fase5.md) · [relatório Fase 5](docs/relatorio_fase5.md) ·
+> [diagnóstico Fase 6](docs/diagnostico_fase6.md) · [relatório Fase 6](docs/relatorio_fase6.md).
 
 ## Escopo entregue
 
@@ -110,6 +113,27 @@ comentários encadeados, anexos em comentários, menções, integração S3 e da
 | Testes backend (307) + frontend unitário (Vitest) | ✅ |
 | Teste de carga interno registrado | ✅ |
 | README + documentação de implantação/operação/backup | ✅ |
+
+### Fase 6 — Pesquisa global, produtividade e evolução funcional
+
+| Item | Status |
+| --- | --- |
+| Pesquisa global em todas as telas (campo no cabeçalho + `Ctrl/⌘+K`) | ✅ |
+| Resultados rápidos com debounce, teclado, destaque e limite de 8–10 | ✅ |
+| Busca por número, razão/fantasia, CNPJ, solicitante e descrição | ✅ |
+| Busca sem diferença de caixa/acentos (extensão `unaccent`) | ✅ |
+| Inclui atendimentos concluídos e cancelados com a situação | ✅ |
+| Endpoint enxuto `GET /tickets/quick-search` (sem JSONB completo) | ✅ |
+| Página de pesquisa avançada `/search` com filtros combináveis | ✅ |
+| Filtros de Sprint, número e solicitante independentes | ✅ |
+| Paginação, ordenação e filtros preservados na URL | ✅ |
+| Atendimentos recentes no cabeçalho (limite 8, sem duplicidade) | ✅ |
+| Atalhos `Ctrl+K`, `Alt+N/B/S/P` e diálogo de ajuda | ✅ |
+| Índices GIN/trigram normalizados + consulta com `UNION` indexada | ✅ (`0007_search`) |
+| Benchmark de pesquisa (20 mil atendimentos) | ✅ p50 7,26 ms |
+| Testes E2E Playwright (login, pesquisa, filtros, recentes, criação, Kanban, autorização) | ✅ 11 testes (13 cenários) |
+| Correção do refresh duplicado no bootstrap (StrictMode/abas) | ✅ |
+| README + `docs/pesquisa_global.md` + relatório da fase | ✅ |
 
 ## Pré-requisitos
 
@@ -400,9 +424,13 @@ alembic current                          # versão atual do banco
 | `0003_client_cnpj_trgm` | Índice GIN trigram em `clients.cnpj` (pesquisa parcial por CNPJ) |
 | `0004_sprints_kanban` | `sprints`, FK/posição em `tickets`, `ticket_completions`, colunas de auditoria em `ticket_events` e `sprint_events` |
 | `0005_comments_files_notifs` | `ticket_comments`, `ticket_attachments`, `notifications` + índices e constraints |
+| `0006_integrity` | Constraints de ciclo de vida (responsável/conclusão/cancelamento) |
+| `0007_search` | Extensão `unaccent`, função `kanzen_unaccent`, índices GIN normalizados de pesquisa |
 
 Todas são reversíveis (`downgrade`); a `0002` foi validada em banco vazio e em banco já
-existente da Fase 1. A `0001` **nunca** é alterada.
+existente da Fase 1. A `0001` **nunca** é alterada. A `0007` substitui índices trigram de
+texto cru por índices sobre `kanzen_unaccent(lower(coluna))`; a extensão `unaccent` já vem
+na imagem oficial do PostgreSQL e é criada pela migration.
 
 ## Testes
 
@@ -415,24 +443,36 @@ cd backend
 cd ../frontend
 npm test
 
+# E2E (Playwright; recria o banco isolado kanzen_e2e e sobe portas 8001/5174)
+npm run test:e2e:install   # primeira vez (Chromium)
+npm run test:e2e
+
 # Verificação de drift de schema (usa o banco de desenvolvimento)
 cd ../backend
 ../.venv/bin/alembic check
 ```
 
-- Backend: **307 testes** cobrindo health/OpenAPI, headers/request ID, autenticação e
+- Backend: **317 testes** cobrindo health/OpenAPI, headers/request ID, autenticação e
   rate limit, usuários, clientes, criação e validação de atendimentos, numeração
   (formato, sequencialidade, independência por ano, concorrência com 10 threads,
-  atomicidade), edição, cancelamento, relacionamentos, linha do tempo, pesquisa/filtros,
-  histórico do cliente/sugestões de solicitantes, sanitização do rich text, Sprints
-  (CRUD/permissões/encerramento/exclusão), backlog ⇄ Sprint, filas do Kanban, reordenação,
-  responsável obrigatório, conclusão/reabertura com histórico de ciclos, concorrência,
-  comentários, anexos (extensão/MIME/magic bytes, limite, path traversal, sobrescrita,
-  acesso por atendimento, view/download/range, exclusão lógica, compensação de falhas),
-  notificações (regras, privacidade, leitura e persistência), WebSocket (autenticação,
-  múltiplas conexões, isolamento, reconexão e desativação de usuário) e constraints de banco.
-- Frontend: **6 testes** de utilitários (CNPJ, rich text) com Vitest. Não há suíte E2E de
-  navegador nesta versão.
+  atomicidade), edição, cancelamento, relacionamentos, linha do tempo, pesquisa/filtros
+  (incluindo acentos, quick search e novos filtros), histórico do cliente/sugestões de
+  solicitantes, sanitização do rich text, Sprints (CRUD/permissões/encerramento/exclusão),
+  backlog ⇄ Sprint, filas do Kanban, reordenação, responsável obrigatório,
+  conclusão/reabertura com histórico de ciclos, concorrência, comentários, anexos
+  (extensão/MIME/magic bytes, limite, path traversal, sobrescrita, acesso por atendimento,
+  view/download/range, exclusão lógica, compensação de falhas), notificações (regras,
+  privacidade, leitura e persistência), WebSocket (autenticação, múltiplas conexões,
+  isolamento, reconexão e desativação de usuário) e constraints de banco.
+- Frontend: **13 testes** Vitest (CNPJ, rich text, destaque de pesquisa e recentes).
+- E2E: **11 testes** Playwright (13 cenários cobertos: login, acesso negado a ADMIN por
+  OPERATOR, pesquisa por
+  número/cliente/CNPJ/solicitante/descrição, abertura de resultado, recentes, concluídos e
+  cancelados, filtros combinados + URL + limpeza, paginação, criação de atendimento e
+  movimentação no Kanban). Requer PostgreSQL local em `localhost:15432`; detalhes em
+  [`docs/pesquisa_global.md`](docs/pesquisa_global.md).
+- Benchmark de pesquisa: `.venv/bin/python scripts/search_benchmark.py --rows 20000`
+  (banco isolado `kanzen_perf`). Resultado atual: quick search p50 7,26 ms.
 - Teste de carga interno: `python scripts/load_test.py --base-url ... --email ... --password ...`.
   Execute sempre contra banco/volume descartáveis. Resultado registrado: 40 atendimentos,
   8 concorrentes, 0 erros; detalhes em [`docs/backup_e_restauracao.md`](docs/backup_e_restauracao.md).
@@ -466,11 +506,11 @@ kanzen-atendimento/
 │   │   ├── schemas/       # Pydantic (entrada/saída), referências e paginação
 │   │   ├── services/      # auth, tickets, fluxo/Kanban, comentários, anexos, armazenamento, notificações
 │   │   ├── realtime/      # hub de conexões WebSocket
-│   │   ├── utils/         # CNPJ e sanitização de rich text (Tiptap JSON)
+│   │   ├── utils/         # CNPJ, sanitização de rich text e normalização de pesquisa
 │   │   ├── api/v1/        # endpoints (health, auth, users, clients, tickets, comments, attachments, notifications, ws)
 │   │   ├── cli.py         # create-admin e purge-attachments
 │   │   └── main.py        # FastAPI app + lifespan do hub
-│   ├── migrations/        # Alembic (0001–0005)
+│   ├── migrations/        # Alembic (0001–0007)
 │   ├── tests/             # pytest (banco isolado kanzen_test + armazenamento temporário)
 │   ├── Dockerfile         # desenvolvimento
 │   ├── Dockerfile.prod    # produção (não-root, sem reload)
@@ -478,11 +518,14 @@ kanzen-atendimento/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/    # UI compartilhada (shadcn/ui em components/ui, combobox, editor)
-│   │   ├── features/      # auth, users, clients, tickets (comentários/anexos), sprints (Kanban), notifications
-│   │   ├── layouts/       # layout com menu lateral/cabeçalho e central de notificações
+│   │   ├── features/      # auth, users, clients, tickets, sprints/Kanban, notifications, search
+│   │   ├── layouts/       # layout com menu lateral/cabeçalho, pesquisa global e recentes
 │   │   ├── services/      # camada centralizada de API (inclui upload com progresso e WebSocket)
 │   │   ├── lib/           # cliente HTTP, etiquetas, timeline, rich text, utilitários
 │   │   └── types/         # tipos espelhados dos contratos da API
+│   ├── e2e/               # Playwright (ambiente isolado kanzen_e2e)
+│   ├── playwright.config.ts
+│   ├── vitest.config.ts
 │   ├── Dockerfile         # desenvolvimento (Vite)
 │   ├── Dockerfile.prod    # build estático + Nginx
 │   ├── nginx.conf         # SPA, proxy, CSP, uploads
@@ -490,6 +533,9 @@ kanzen-atendimento/
 ├── scripts/
 │   ├── backup.sh          # banco + anexos, checksums, retenção
 │   ├── restore.sh         # restauração + integridade
+│   ├── e2e.sh             # prepara kanzen_e2e e executa Playwright
+│   ├── e2e_prepare.py     # recria banco/migrations e usuários de teste
+│   ├── search_benchmark.py# benchmark isolado da pesquisa (kanzen_perf)
 │   └── load_test.py       # teste de carga interno
 ├── docs/                  # especificação, decisões, implantação, operação, backup, diagnóstico
 ├── docker-compose.yml     # desenvolvimento

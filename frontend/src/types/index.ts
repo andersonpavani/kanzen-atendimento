@@ -202,6 +202,29 @@ export interface TicketSummary {
   completed_at: string | null;
 }
 
+/** Item enxuto da pesquisa rápida global (sem descrição JSONB completa). */
+export interface TicketSearchItem {
+  id: string;
+  number: string;
+  client: ClientRef;
+  requester: string;
+  label: TicketLabel;
+  status: TicketStatus;
+  location: TicketLocation;
+  assignee: UserRef | null;
+  sprint: SprintRef | null;
+  description_snippet: string;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+  cancelled_at: string | null;
+}
+
+export interface TicketQuickSearchResponse {
+  items: TicketSearchItem[];
+  total: number;
+}
+
 export interface TicketEvent {
   id: string;
   ticket_id: string;

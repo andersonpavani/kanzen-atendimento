@@ -1,4 +1,4 @@
-import { apiFetch, setAccessToken } from "@/lib/api";
+import { ApiError, apiFetch, refreshAccessToken, setAccessToken } from "@/lib/api";
 import type { TokenResponse, User } from "@/types";
 
 export const authService = {
@@ -12,11 +12,21 @@ export const authService = {
     return data;
   },
 
-  /** Renova a sessão a partir do cookie de refresh. */
+  /**
+   * Renova a sessão a partir do cookie de refresh.
+   *
+   * Usa o mesmo mecanismo single-flight/Web Locks das renovações por 401 para
+   * que o bootstrap do React em StrictMode (efeito executado duas vezes) e
+   * múltiplas abas não apresentem o mesmo refresh token ao backend — a rotação
+   * com detecção de reuso revogaria todas as sessões.
+   */
   async refresh(): Promise<TokenResponse> {
-    const data = await apiFetch<TokenResponse>("/auth/refresh", { method: "POST" });
-    setAccessToken(data.access_token);
-    return data;
+    const accessToken = await refreshAccessToken();
+    if (!accessToken) {
+      throw new ApiError(401, "Sessão não iniciada.");
+    }
+    const user = await this.me();
+    return { access_token: accessToken, token_type: "bearer", user };
   },
 
   /** Revoga o refresh token no backend e limpa o token em memória. */

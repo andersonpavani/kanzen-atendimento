@@ -5,7 +5,7 @@ from enum import Enum
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -18,8 +18,23 @@ from app.models.ticket import Ticket, TicketEventType, TicketLocation, TicketSta
 from app.models.ticket_sequence import TicketSequence
 from app.models.user import User
 from app.schemas.common import Page, paginate
-from app.schemas.ticket import TicketCancel, TicketCreate, TicketRead, TicketUpdate
+from app.schemas.refs import ClientRef, SprintRef, UserRef
+from app.schemas.ticket import (
+    TicketCancel,
+    TicketCreate,
+    TicketQuickSearchResponse,
+    TicketRead,
+    TicketSearchItem,
+    TicketUpdate,
+)
 from app.services import notification_service, ticket_event_service
+from app.utils.search import (
+    build_snippet,
+    escape_like,
+    normalize_term,
+    only_digits,
+    search_like,
+)
 
 # Ordenações permitidas (whitelist — nunca interpolação de string na query).
 SORTABLE_COLUMNS = {
@@ -368,10 +383,48 @@ def cancel_ticket(db: Session, ticket_id: UUID, payload: TicketCancel, user: Use
 # ---------------------------------------------------------------------------
 
 
+def _search_match_ids(term: str) -> Any:
+    """IDs de atendimentos que correspondem ao termo, usando índices.
+
+    A busca é dividida em duas ramificações unidas com `UNION`:
+
+    * campos do próprio atendimento (número, solicitante, descrição);
+    * campos do cliente (razão social, nome fantasia, CNPJ).
+
+    Isso permite que o PostgreSQL use BitmapOr dos índices trigram em vez de
+    varrer a tabela inteira quando a condição envolve um `JOIN` com clientes.
+    """
+    digits = only_digits(term)
+
+    ticket_matches = select(Ticket.id).where(
+        or_(
+            _ilike(Ticket.number, term),
+            search_like(Ticket.requester, term),
+            search_like(Ticket.description_text, term),
+        )
+    )
+
+    client_conditions = [
+        search_like(Client.legal_name, term),
+        search_like(Client.trade_name, term),
+    ]
+    # Só trata o termo como CNPJ quando ele não contém letras (evita que um
+    # número de atendimento com prefixo "ATD" vire uma busca de CNPJ).
+    if digits and not any(char.isalpha() for char in term):
+        client_conditions.append(Client.cnpj.like(f"%{digits}%"))
+    client_matches = (
+        select(Ticket.id).join(Client, Ticket.client_id == Client.id).where(or_(*client_conditions))
+    )
+    return ticket_matches.union(client_matches)
+
+
 def _build_conditions(
     *,
     search: str | None = None,
+    number: str | None = None,
+    requester: str | None = None,
     client_id: UUID | None = None,
+    sprint_id: UUID | None = None,
     label: TicketLabel | None = None,
     assignee_id: UUID | None = None,
     status: TicketStatus | None = None,
@@ -384,21 +437,22 @@ def _build_conditions(
     conditions: list[Any] = []
 
     if search:
-        term = search.strip()
-        digits = "".join(ch for ch in term if ch.isdigit())
-        text_conditions = [
-            _ilike(Ticket.number, term),
-            _ilike(Ticket.requester, term),
-            _ilike(Client.legal_name, term),
-            _ilike(Client.trade_name, term),
-            _ilike(Ticket.description_text, term),
-        ]
-        if digits:
-            text_conditions.append(Client.cnpj.like(f"%{digits}%"))
-        conditions.append(or_(*text_conditions))
+        term = normalize_term(search)
+        if term:
+            conditions.append(Ticket.id.in_(_search_match_ids(term)))
 
+    if number:
+        term = normalize_term(number)
+        if term:
+            conditions.append(_ilike(Ticket.number, term))
+    if requester:
+        term = normalize_term(requester)
+        if term:
+            conditions.append(search_like(Ticket.requester, term))
     if client_id is not None:
         conditions.append(Ticket.client_id == client_id)
+    if sprint_id is not None:
+        conditions.append(Ticket.sprint_id == sprint_id)
     if label is not None:
         conditions.append(Ticket.label == label)
     if assignee_id is not None:
@@ -440,7 +494,10 @@ def list_tickets(
     page: int,
     limit: int,
     search: str | None = None,
+    number: str | None = None,
+    requester: str | None = None,
     client_id: UUID | None = None,
+    sprint_id: UUID | None = None,
     label: TicketLabel | None = None,
     assignee_id: UUID | None = None,
     status: TicketStatus | None = None,
@@ -454,7 +511,10 @@ def list_tickets(
     """Pesquisa global de atendimentos (paginada, com filtros combináveis)."""
     conditions = _build_conditions(
         search=search,
+        number=number,
+        requester=requester,
         client_id=client_id,
+        sprint_id=sprint_id,
         label=label,
         assignee_id=assignee_id,
         status=status,
@@ -535,6 +595,103 @@ def list_client_tickets(
     return _order_and_paginate(db, base, sort=sort, page=page, limit=limit)
 
 
+def quick_search(db: Session, *, term: str, limit: int = 8) -> TicketQuickSearchResponse:
+    """Pesquisa rápida para o palette global.
+
+    Devolve apenas os campos exibidos no resultado (nunca a descrição JSONB
+    completa) e um trecho de texto ao redor do termo. A consulta é única, com
+    `JOIN`/`LEFT JOIN` para cliente, responsável e Sprint — sem N+1.
+    """
+    normalized = normalize_term(term)
+    if not normalized:
+        return TicketQuickSearchResponse(items=[], total=0)
+
+    conditions = _build_conditions(search=normalized)
+    count_stmt = select(func.count()).select_from(Ticket).where(*conditions)
+    total = int(db.scalar(count_stmt) or 0)
+
+    prefix_pattern = f"{escape_like(normalized)}%"
+    priority = case(
+        (func.lower(Ticket.number) == normalized.lower(), 0),
+        (Ticket.number.ilike(prefix_pattern, escape="\\"), 1),
+        else_=2,
+    )
+
+    stmt = (
+        select(
+            Ticket.id.label("ticket_id"),
+            Ticket.number,
+            Ticket.requester,
+            Ticket.label,
+            Ticket.status,
+            Ticket.location,
+            Ticket.description_text,
+            Ticket.created_at,
+            Ticket.updated_at,
+            Ticket.completed_at,
+            Ticket.cancelled_at,
+            Client.id.label("client_id"),
+            Client.legal_name,
+            Client.trade_name,
+            Client.cnpj,
+            User.id.label("assignee_id"),
+            User.name.label("assignee_name"),
+            User.email.label("assignee_email"),
+            Sprint.id.label("sprint_id"),
+            Sprint.name.label("sprint_name"),
+            Sprint.status.label("sprint_status"),
+        )
+        .join(Client, Ticket.client_id == Client.id)
+        .outerjoin(User, Ticket.assignee_id == User.id)
+        .outerjoin(Sprint, Ticket.sprint_id == Sprint.id)
+        .where(*conditions)
+        .order_by(priority, Ticket.updated_at.desc(), Ticket.id.asc())
+        .limit(limit)
+    )
+
+    items: list[TicketSearchItem] = []
+    for row in db.execute(stmt).all():
+        assignee = None
+        if row.assignee_id is not None:
+            assignee = UserRef(
+                id=row.assignee_id,
+                name=row.assignee_name,
+                email=row.assignee_email,
+            )
+        sprint = None
+        if row.sprint_id is not None:
+            sprint = SprintRef(
+                id=row.sprint_id,
+                name=row.sprint_name,
+                status=row.sprint_status,
+            )
+        items.append(
+            TicketSearchItem(
+                id=row.ticket_id,
+                number=row.number,
+                client=ClientRef(
+                    id=row.client_id,
+                    legal_name=row.legal_name,
+                    trade_name=row.trade_name,
+                    cnpj=row.cnpj,
+                ),
+                requester=row.requester,
+                label=row.label,
+                status=row.status,
+                location=row.location,
+                assignee=assignee,
+                sprint=sprint,
+                description_snippet=build_snippet(row.description_text, normalized),
+                created_at=row.created_at,
+                updated_at=row.updated_at,
+                completed_at=row.completed_at,
+                cancelled_at=row.cancelled_at,
+            )
+        )
+
+    return TicketQuickSearchResponse(items=items, total=total)
+
+
 def suggest_requesters(db: Session, client_id: UUID, *, query: str | None, limit: int) -> list[str]:
     """Sugestões de solicitantes já usados por aquele cliente (sem cadastro próprio)."""
     if db.get(Client, client_id) is None:
@@ -542,7 +699,7 @@ def suggest_requesters(db: Session, client_id: UUID, *, query: str | None, limit
 
     stmt = select(func.min(Ticket.requester)).where(Ticket.client_id == client_id)
     if query:
-        stmt = stmt.where(_ilike(Ticket.requester, query.strip()))
+        stmt = stmt.where(search_like(Ticket.requester, query))
     # Deduplicação case-insensitiva e ordem alfabética ignorando maiúsculas.
     stmt = (
         stmt.group_by(func.lower(Ticket.requester))

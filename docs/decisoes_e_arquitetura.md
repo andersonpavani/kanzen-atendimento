@@ -552,3 +552,81 @@ documentam o que já existia.
   `backup_e_restauracao.md` e `diagnostico_fase5.md`.
 - Decisão mantida: aplicação monoprocesso para preservar o hub WebSocket e o rate limiter
   em memória. Escala horizontal exigiria backend compartilhado e fica fora do escopo.
+
+## 14. Fase 6 — pesquisa global e produtividade
+
+### 14.1. Pesquisa textual normalizada
+
+- A busca é **case-insensitive** e **accent-insensitive**. A migration `0007` habilita a
+  extensão `unaccent` e cria a função imutável `kanzen_unaccent(text)` (o `unaccent` nativo
+  é `STABLE`, portanto não pode indexar).
+- Foram substituídos os índices trigram de texto cru por índices GIN sobre
+  `kanzen_unaccent(lower(coluna))` em `clients.legal_name`, `clients.trade_name`,
+  `tickets.requester` e `tickets.description_text`. A consulta usa exatamente a mesma
+  expressão do índice.
+- `tickets.number` e `clients.cnpj` mantêm índices trigram próprios (não precisam de
+  normalização de acentos).
+- A extensão é instalada no schema `public` (padrão da imagem oficial do PostgreSQL). A
+  função referencia `public.unaccent` explicitamente para funcionar durante a criação de
+  índices (DDL restringe o `search_path`).
+
+### 14.2. Consulta com `UNION`
+
+- Um `OR` envolvendo colunas de `tickets` e `clients` no mesmo nível impedia o uso dos
+  índices (Seq Scan). A busca foi dividida em:
+  1. `SELECT id FROM tickets` para número/solicitante/descrição;
+  2. `SELECT id FROM tickets JOIN clients` para razão/fantasia/CNPJ;
+  3. `UNION` deduplicado, usado em `tickets.id IN (...)`.
+- O `UNION` mantém a semântica original (OR entre todos os campos) e permite BitmapOr dos
+  índices trigram. A contagem usa o mesmo subselect.
+- `number` e `requester` ganharam filtros independentes para permitir combinações que o
+  termo livre (OR) não permitia.
+
+### 14.3. Pesquisa rápida
+
+- `GET /tickets/quick-search` retorna `TicketSearchItem`: identificação, cliente,
+  solicitante, etiqueta, situação, local, responsável, Sprint e um trecho da descrição.
+- Nunca retorna o JSONB completo da descrição nem anexos; limite padrão 8 (máximo 10).
+- O trecho é calculado no backend com dobra de acentos e janela ao redor da correspondência.
+- A consulta é única, com joins explícitos — sem N+1.
+
+### 14.4. Pesquisa avançada
+
+- Página `/search` com filtros combináveis, URL como fonte de verdade (compartilhável e
+  recarregável), paginação (20/página) e ordenação por criação/atualização/número.
+- Texto livre usa debounce de 300 ms; a URL é atualizada com `replace` para não poluir o
+  histórico do navegador.
+- A tabela oculta colunas menos prioritárias em telas pequenas e permite rolagem horizontal.
+
+### 14.5. Atendimentos recentes
+
+- Persistidos em `localStorage` (chave `kanzen.recent-tickets.v1`), limite 8, sem
+  duplicidade, com atualização entre abas via evento + `storage`.
+- Guarda apenas id, número, cliente, solicitante, trecho de 120 caracteres e instante.
+- Não foi criada tabela: é conveniência de navegação por dispositivo, não dado de negócio.
+  Sincronização entre dispositivos exigiria decisão de produto e nova entidade.
+
+### 14.6. Atalhos
+
+- `Ctrl/⌘+K` (pesquisa global), `Alt+N` (novo), `Alt+B` (backlog), `Alt+S` (sprints),
+  `Alt+P` (pesquisa avançada).
+- Evitados atalhos do Tiptap (`Ctrl+B/I/U`) e combinações nativas comuns. O `Ctrl+K` é
+  interceptado com `preventDefault` por ser o padrão de command palette.
+- A lista é exibida no menu do usuário (“Atalhos de teclado”).
+
+### 14.7. Bootstrap de sessão
+
+- O bootstrap passou a usar `refreshAccessToken()` (single-flight + Web Locks) em vez de
+  chamar `/auth/refresh` diretamente. Isso evita que o efeito duplo do React StrictMode
+  apresente o mesmo refresh token duas vezes; com rotação + detecção de reuso, a segunda
+  chamada revogaria todas as sessões. Depois da renovação, o usuário é obtido em `/auth/me`.
+
+### 14.8. Testes E2E
+
+- Playwright em `frontend/e2e`, com `workers: 1` para determinismo.
+- `scripts/e2e.sh` recria o banco **`kanzen_e2e`** (guarda que exige sufixo `_e2e`), aplica
+  migrations, cria ADMIN/OPERATOR e sobe backend (8001) + Vite (5174) isolados.
+- Nunca usa o banco de desenvolvimento/produção. Dados de teste são criados via API com
+  nomes/CNPJs únicos.
+- A massa de benchmark usa banco separado `kanzen_perf` e é removida ao final (opcional
+  `--keep`).

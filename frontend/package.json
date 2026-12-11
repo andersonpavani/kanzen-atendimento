@@ -8,6 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:e2e": "bash ../scripts/e2e.sh",
+    "test:e2e:install": "playwright install chromium",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
@@ -47,6 +49,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.19.0",
     "@types/react": "^19.3.3",

@@ -1,5 +1,5 @@
 /** Detalhe do atendimento: dados, relacionamentos e linha do tempo. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { ticketsService } from "@/services/tickets.service";
 import { ApiError } from "@/lib/api";
 import { LOCATION_NAMES, SPRINT_STATUS_NAMES, labelName } from "@/lib/labels";
 import { richTextToPlainText, truncatePlainText } from "@/lib/richtext";
+import { recordRecentTicket } from "@/lib/recent-tickets";
 import { toTimelineEntry } from "@/lib/timeline";
 import { formatDateTime } from "@/lib/utils";
 import type { RelatedTicket, Ticket } from "@/types";
@@ -415,6 +416,11 @@ export function TicketDetailPage() {
     queryFn: () => ticketsService.get(id),
     enabled: Boolean(id),
   });
+
+  // Registra o acesso para o menu de atendimentos recentes (localStorage).
+  useEffect(() => {
+    if (ticket) recordRecentTicket(ticket);
+  }, [ticket]);
 
   if (isLoading) {
     return (

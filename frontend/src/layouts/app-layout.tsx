@@ -1,11 +1,31 @@
-/** Layout da área autenticada: menu lateral, cabeçalho e identificação do usuário. */
-import { useState, type ReactNode } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import { Building2, Inbox, Layers, LogOut, Menu, Users, X } from "lucide-react";
+/** Layout da área autenticada: menu lateral, cabeçalho, pesquisa global e usuário. */
+import { useEffect, useState, type ReactNode } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import {
+  Building2,
+  Inbox,
+  Keyboard,
+  Layers,
+  LogOut,
+  Menu,
+  Plus,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
 
 import { useAuth } from "@/features/auth/auth-context";
 import { NotificationBell } from "@/features/notifications/notification-bell";
+import { GlobalSearch } from "@/features/search/global-search";
+import { RecentTicketsMenu } from "@/features/search/recent-tickets-menu";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,9 +39,21 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { to: "/backlog", label: "Backlog", icon: Inbox },
+  { to: "/search", label: "Pesquisa", icon: Search },
   { to: "/sprints", label: "Sprints", icon: Layers },
   { to: "/clients", label: "Clientes", icon: Building2 },
   { to: "/users", label: "Usuários", icon: Users, adminOnly: true },
+];
+
+const SHORTCUTS = [
+  { keys: "Ctrl + K  (⌘ + K)", description: "Abrir a pesquisa global em qualquer tela" },
+  { keys: "↑ / ↓", description: "Navegar pelos resultados da pesquisa rápida" },
+  { keys: "Enter", description: "Abrir o resultado selecionado" },
+  { keys: "Esc", description: "Fechar a pesquisa" },
+  { keys: "Alt + N", description: "Criar um novo atendimento" },
+  { keys: "Alt + B", description: "Ir para o Backlog" },
+  { keys: "Alt + S", description: "Ir para Sprints" },
+  { keys: "Alt + P", description: "Abrir a pesquisa avançada" },
 ];
 
 function initials(name: string): string {
@@ -44,9 +76,43 @@ function HoverLabel({ children }: { children: ReactNode }) {
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   const navItems = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === "ADMIN");
+
+  // Atalhos globais. Ctrl+K/Cmd+K abre a pesquisa; Alt+N/B/S/P são ações
+  // rápidas. Não usamos combinações que o navegador ou o Tiptap já reservam
+  // (por exemplo Ctrl+B/I/U do editor).
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      const key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && key === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+      if (event.altKey && !event.ctrlKey && !event.metaKey) {
+        if (key === "n") {
+          event.preventDefault();
+          navigate("/tickets/new");
+        } else if (key === "b") {
+          event.preventDefault();
+          navigate("/backlog");
+        } else if (key === "s") {
+          event.preventDefault();
+          navigate("/sprints");
+        } else if (key === "p") {
+          event.preventDefault();
+          navigate("/search");
+        }
+      }
+    }
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [navigate]);
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -64,7 +130,10 @@ export function AppLayout() {
       >
         {/* Cabeçalho do menu: container mais largo que a barra (64px) para
             exibir o texto ao lado do selo "K", como no layout original. */}
-        <div className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 border-b border-white/20 bg-sidebar px-4">
+        <div
+          data-testid="sidebar-brand"
+          className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 border-b border-white/20 bg-sidebar px-4"
+        >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
             K
           </span>
@@ -124,7 +193,10 @@ export function AppLayout() {
             >
               <X className="size-4" />
             </button>
-            <div className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 border-b border-white/20 bg-sidebar px-4">
+            <div
+              data-testid="sidebar-brand"
+              className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 border-b border-white/20 bg-sidebar px-4"
+            >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
                 K
               </span>
@@ -162,7 +234,7 @@ export function AppLayout() {
 
       {/* Conteúdo */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-3 bg-sidebar px-4 text-sidebar-foreground">
+        <header className="flex h-14 items-center gap-2 bg-sidebar px-3 text-sidebar-foreground sm:gap-3 sm:px-4 md:grid md:grid-cols-[minmax(12rem,1fr)_minmax(0,auto)_minmax(12rem,1fr)] xl:grid-cols-[minmax(20rem,1fr)_minmax(0,auto)_minmax(20rem,1fr)]">
           <Button
             variant="ghost"
             size="icon"
@@ -175,12 +247,46 @@ export function AppLayout() {
             <Menu className="size-4" />
           </Button>
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="flex min-w-0 items-center justify-center gap-2 md:col-start-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Pesquisar atendimentos (Ctrl+K)"
+              aria-keyshortcuts="Control+K Meta+K"
+              data-testid="global-search-trigger"
+              className="flex h-9 min-w-0 flex-1 max-w-md items-center gap-2 rounded-md border border-white/15 bg-white/10 px-3 text-sm text-sidebar-foreground/75 outline-none transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40"
+            >
+              <Search className="size-4 shrink-0" />
+              <span className="truncate">Pesquisar atendimentos...</span>
+              <kbd className="ml-auto hidden shrink-0 rounded border border-white/20 bg-black/10 px-1.5 py-0.5 font-mono text-[10px] text-sidebar-foreground/70 sm:inline">
+                Ctrl K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate("/tickets/new")}
+              aria-label="Novo Atendimento (Alt N)"
+              aria-keyshortcuts="Alt+N"
+              title="Novo Atendimento (Alt N)"
+              data-testid="new-ticket-trigger"
+              className="flex h-9 shrink-0 items-center gap-2 rounded-md border border-white/15 bg-white/10 px-3 text-sm text-sidebar-foreground/75 outline-none transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40"
+            >
+              <Plus className="size-4 shrink-0" />
+              <span className="hidden whitespace-nowrap min-[900px]:inline">Novo Atendimento</span>
+              <kbd className="hidden shrink-0 rounded border border-white/20 bg-black/10 px-1.5 py-0.5 font-mono text-[10px] text-sidebar-foreground/70 min-[900px]:inline">
+                Alt N
+              </kbd>
+            </button>
+          </div>
+
+          <div className="ml-auto flex min-w-0 items-center gap-0.5 sm:gap-2 md:col-start-3 md:ml-0 md:justify-self-end">
+            <RecentTicketsMenu />
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 outline-none ring-white/30 hover:bg-white/10 focus-visible:ring-2"
+                  className="flex min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 outline-none ring-white/30 hover:bg-white/10 focus-visible:ring-2"
                   aria-label="Menu do usuário"
                 >
                   <Avatar className="size-8">
@@ -188,13 +294,18 @@ export function AppLayout() {
                       {user ? initials(user.name) : "??"}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="max-w-32 truncate text-sm font-medium sm:max-w-56">
+                  <span className="hidden min-w-0 max-w-32 truncate text-sm font-medium xl:block xl:max-w-56">
                     {user?.name}
                   </span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel className="truncate">{user?.email}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setShortcutsOpen(true)}>
+                  <Keyboard className="size-4" />
+                  Atalhos de teclado
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"
@@ -220,6 +331,32 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+
+      <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Atalhos de teclado</DialogTitle>
+            <DialogDescription>
+              Atalhos globais disponíveis nas telas autenticadas. Eles não substituem os
+              atalhos nativos do navegador nem os do editor de texto.
+            </DialogDescription>
+          </DialogHeader>
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+            {SHORTCUTS.map((shortcut) => (
+              <div key={shortcut.keys} className="contents">
+                <dt>
+                  <kbd className="rounded border bg-muted px-2 py-0.5 font-mono text-xs whitespace-nowrap">
+                    {shortcut.keys}
+                  </kbd>
+                </dt>
+                <dd className="text-muted-foreground">{shortcut.description}</dd>
+              </div>
+            ))}
+          </dl>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

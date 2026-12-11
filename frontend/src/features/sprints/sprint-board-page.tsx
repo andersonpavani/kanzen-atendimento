@@ -26,7 +26,6 @@ import {
   ArrowLeft,
   CalendarDays,
   CheckCircle2,
-  FolderInput,
   GripVertical,
   Layers,
   Loader2,
@@ -500,34 +499,6 @@ export function SprintBoardPage() {
       {readOnly && (
         <div className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
           Esta Sprint está encerrada. O quadro permanece disponível apenas para consulta.
-        </div>
-      )}
-
-      {board.pending_tickets.length > 0 && board.sprint.status === "OPEN" && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          <p className="flex items-center gap-2 font-medium">
-            <FolderInput className="size-4" />
-            {board.pending_tickets.length} atendimento(s) pendente(s) de conclusão ou transferência.
-          </p>
-          <p className="mt-1 text-xs">
-            A Sprint só pode ser encerrada quando todos estiverem concluídos (cancelados também
-            precisam sair da Sprint).
-          </p>
-          <ul className="mt-2 flex max-h-32 flex-wrap gap-x-4 gap-y-1 overflow-y-auto text-xs">
-            {board.pending_tickets.map((pending) => (
-              <li key={pending.id}>
-                <Link
-                  to={`/tickets/${pending.id}`}
-                  className="font-mono font-semibold text-primary underline-offset-4 hover:underline"
-                >
-                  {pending.number}
-                </Link>{" "}
-                <span className="text-muted-foreground">
-                  {pending.client.legal_name} · {pending.status}
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 

@@ -24,6 +24,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    column,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -159,12 +160,16 @@ class Ticket(Base):
             name="cancellation_pair",
         ),
         Index("uq_tickets_number", "number", unique=True),
-        # Pesquisa textual (pg_trgm) sobre o texto plano extraído da descrição.
+        # Pesquisa textual (pg_trgm) sobre o texto plano extraído da descrição,
+        # normalizado (sem acentos e em minúsculas) pela função imutável
+        # `kanzen_unaccent()` criada na migration 0007.
         Index(
-            "ix_tickets_description_text",
-            "description_text",
+            "ix_tickets_description_search",
+            func.kanzen_unaccent(func.lower(column("description_text"))).label(
+                "description_search"
+            ),
             postgresql_using="gin",
-            postgresql_ops={"description_text": "gin_trgm_ops"},
+            postgresql_ops={"description_search": "gin_trgm_ops"},
         ),
         Index(
             "ix_tickets_number_trgm",
@@ -173,10 +178,10 @@ class Ticket(Base):
             postgresql_ops={"number": "gin_trgm_ops"},
         ),
         Index(
-            "ix_tickets_requester_trgm",
-            "requester",
+            "ix_tickets_requester_search",
+            func.kanzen_unaccent(func.lower(column("requester"))).label("requester_search"),
             postgresql_using="gin",
-            postgresql_ops={"requester": "gin_trgm_ops"},
+            postgresql_ops={"requester_search": "gin_trgm_ops"},
         ),
         Index("ix_tickets_created_at", "created_at"),
         Index("ix_tickets_completed_at", "completed_at"),

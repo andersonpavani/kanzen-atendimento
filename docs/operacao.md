@@ -30,12 +30,52 @@ perdem acesso e as conexões de notificação são encerradas.
 Menu lateral:
 
 - **Backlog** — atendimentos pendentes de planejamento.
+- **Pesquisa** — pesquisa avançada de qualquer atendimento (inclusive concluídos/cancelados).
 - **Sprints** — listagem/gerenciamento e acesso ao quadro Kanban.
 - **Clientes** — cadastro e histórico.
 - **Usuários** — somente ADMIN.
 - **Notificações** — sino no cabeçalho, com contador e lista.
 
-O cabeçalho mostra o usuário autenticado e o botão de sair.
+O cabeçalho mostra a pesquisa global, atendimentos recentes, botão de novo atendimento, o
+usuário autenticado e o botão de sair.
+
+### 3.1. Pesquisa global
+
+- Campo “Pesquisar atendimentos...” em todas as telas ou atalho **Ctrl/⌘+K**.
+- Pesquisa número, cliente (razão/fantasia/CNPJ), solicitante e descrição, sem diferenciar
+  maiúsculas/minúsculas ou acentos.
+- Resultados aparecem enquanto digita (mínimo 2 caracteres); ↑/↓ navegam, Enter abre, Esc
+  fecha.
+- “Ver todos os resultados” abre a pesquisa avançada.
+
+### 3.2. Pesquisa avançada
+
+- Filtros combináveis por número, cliente, solicitante, etiqueta, Sprint, responsável, local,
+  situação, criação e conclusão.
+- Filtros ativos aparecem como chips; “Limpar filtros” remove todos.
+- Paginação, ordenação e parâmetros na URL (link compartilhável).
+- Tabela responsiva; clique na linha abre o atendimento.
+
+### 3.3. Atendimentos recentes
+
+- Ícone de histórico no cabeçalho; guarda os últimos 8 atendimentos abertos neste navegador.
+- Reabrir move o item para o topo; “Limpar” apaga o histórico local.
+- Não é sincronizado entre dispositivos (decisão de arquitetura).
+
+### 3.4. Atalhos de teclado
+
+| Atalho | Ação |
+| --- | --- |
+| `Ctrl+K` / `⌘+K` | Pesquisa global |
+| `↑`/`↓` | Navegar resultados |
+| `Enter` | Abrir resultado selecionado |
+| `Esc` | Fechar pesquisa |
+| `Alt+N` | Novo atendimento |
+| `Alt+B` | Backlog |
+| `Alt+S` | Sprints |
+| `Alt+P` | Pesquisa avançada |
+
+A lista também está no menu do usuário → “Atalhos de teclado”.
 
 ## 4. Clientes
 
@@ -221,6 +261,34 @@ docker compose exec backend python -m app.cli purge-refresh-tokens
 O `check-integrity` verifica, entre outros: atendimento em desenvolvimento sem responsável,
 conclusão/cancelamento incompletos, inconsistência Sprint/backlog, órfãos e arquivos de
 anexos ausentes. Retorna código diferente de zero quando encontra falhas.
+
+### 14.6. Pesquisa global (diagnóstico)
+
+- A migration `0007` precisa estar aplicada: `alembic current` deve mostrar `0007_search (head)`.
+- Verificação rápida no banco:
+
+```sql
+SELECT extname FROM pg_extension WHERE extname = 'unaccent';
+SELECT indexname FROM pg_indexes WHERE indexname LIKE '%_search';
+```
+
+- O esperado em buscas seletivas é `Bitmap Index Scan` (não `Seq Scan`) nos índices
+  `ix_tickets_*_search`. Rode `ANALYZE tickets; ANALYZE clients;` se as estatísticas estiverem
+  antigas.
+- Benchmark reproduzível (banco isolado `kanzen_perf`):
+
+```bash
+.venv/bin/python scripts/search_benchmark.py --rows 20000
+```
+
+- Testes E2E (banco isolado `kanzen_e2e`):
+
+```bash
+cd frontend
+npm run test:e2e
+```
+
+Detalhes em [`pesquisa_global.md`](pesquisa_global.md).
 
 ## 15. Rotina recomendada
 
