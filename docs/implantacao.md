@@ -65,8 +65,10 @@ docker compose exec backend python -m app.cli create-admin
 ```
 
 O comando pede nome, e-mail e senha (sem eco), ou aceita `ADMIN_NAME`, `ADMIN_EMAIL` e
-`ADMIN_PASSWORD`. Pode ser executado várias vezes (múltiplos administradores são
-permitidos). A senha nunca é impressa.
+`ADMIN_PASSWORD`. No Docker Compose essas variáveis são repassadas ao container do backend,
+mas **não criam o administrador automaticamente no startup**: execute o CLI uma vez. Pode
+ser executado várias vezes (múltiplos administradores são permitidos). A senha nunca é
+impressa.
 
 ## 4. Produção
 

@@ -236,7 +236,9 @@ cd backend
 
 - Pede **nome, e-mail e senha de forma interativa** (senha com `getpass`, sem eco).
 - Também aceita variáveis de ambiente `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
-  (útil para automação; a senha nunca aparece em logs).
+  (útil para automação; a senha nunca aparece em logs). No Compose, essas variáveis são
+  repassadas ao container, mas o administrador **não é criado automaticamente**: rode o
+  comando `create-admin` uma vez.
 - Exige senha com no mínimo 4 caracteres (única exigência de complexidade) e valida o e-mail.
 - Pode ser executado **quantas vezes quiser**: cada execução cria um novo
   administrador (vários administradores são permitidos).
