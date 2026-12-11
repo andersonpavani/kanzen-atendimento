@@ -132,7 +132,7 @@ export function AppLayout() {
             exibir o texto ao lado do selo "K", como no layout original. */}
         <div
           data-testid="sidebar-brand"
-          className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 border-b border-white/20 bg-sidebar px-4"
+          className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 bg-sidebar px-4"
         >
           <img
             src="/brand/logo-120.png"
@@ -146,7 +146,14 @@ export function AppLayout() {
             </p>
           </div>
         </div>
-        <nav aria-label="Navegação principal" className="flex flex-col gap-1 p-3">
+        <nav
+          aria-label="Navegação principal"
+          className="relative flex flex-col gap-1 p-3"
+        >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-7 bg-gradient-to-b from-black/35 via-black/10 to-transparent"
+          />
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -197,7 +204,7 @@ export function AppLayout() {
             </button>
             <div
               data-testid="sidebar-brand"
-              className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 border-b border-white/20 bg-sidebar px-4"
+              className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 bg-sidebar px-4"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
                 K
@@ -209,7 +216,14 @@ export function AppLayout() {
                 </p>
               </div>
             </div>
-            <nav aria-label="Navegação principal" className="flex flex-col gap-1 p-3">
+            <nav
+              aria-label="Navegação principal"
+              className="relative flex flex-col gap-1 p-3"
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-7 bg-gradient-to-b from-black/80 via-black/30 to-transparent"
+              />
               {navItems.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
