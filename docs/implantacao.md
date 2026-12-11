@@ -202,8 +202,15 @@ Problemas comuns:
 
 | Sintoma | Causa provável |
 | --- | --- |
+| `failed to resolve host '...@postgres'` | Senha com `@`, `:`, `/`, `#` ou `%` interpolada cruamente em uma URL. O Compose atual envia `POSTGRES_*` separados e o backend codifica a URL; atualize os arquivos e recrie o backend. |
 | Login funciona, mas recarrega e perde sessão | `SECURE_COOKIES=true` sem HTTPS, ou `CORS_ORIGINS` incorreto. |
 | Upload rejeitado com 413 | `client_max_body_size` do proxy ou `MAX_REQUEST_BODY_BYTES` menor que o arquivo. |
 | WebSocket reconectando com 4403 | Origem fora de `CORS_ORIGINS` ou usuário desativado. |
 | Anexo não abre | Arquivo ausente no volume; rode `check-integrity`. |
 | Backend reinicia em loop | Erro de migration/credencial; veja `logs backend`. |
+
+> Dentro dos containers, `DATABASE_URL` é montada pelo backend a partir de
+> `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB`.
+> A senha pode conter caracteres especiais sem precisar de codificação manual no `.env`.
+> Fora do Docker (execução local), continue usando `DATABASE_URL` com a senha codificada
+> quando necessário (ex.: `@` → `%40`).

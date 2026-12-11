@@ -643,3 +643,17 @@ documentam o que já existia.
   (texto secundário, bordas, estados de hover e tema escuro).
 - Cores semânticas de etiquetas/situações (dúvida, correção, urgência etc.) foram mantidas
   para preservar o significado definido na especificação.
+
+### 14.10. Credenciais do PostgreSQL no Docker Compose
+
+- O Compose **não** interpola mais a senha diretamente em `DATABASE_URL`. Ele envia
+  `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB`
+  separadamente.
+- O backend monta a URL com `sqlalchemy.engine.URL.create`, que percent-encoda `@`, `:`,
+  `/`, `#`, `%` e outros caracteres especiais da senha. Sem isso, uma senha como `...@7`
+  fazia o parser interpretar `7@postgres` como host (`failed to resolve host '7@postgres'`).
+- Fora do Docker, `DATABASE_URL` continua sendo a forma preferencial; se a senha tiver
+  caracteres especiais, ela deve ser codificada na URL (ex.: `@` → `%40`).
+- A alteração de `POSTGRES_PASSWORD` no `.env` **não** altera a senha de um volume
+  PostgreSQL já inicializado; nesse caso é necessário `ALTER ROLE` ou recriar o volume
+  conscientemente.

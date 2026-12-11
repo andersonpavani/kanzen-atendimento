@@ -31,10 +31,19 @@ class Settings(BaseSettings):
     docs_enabled: bool = True
 
     # --- Banco de dados ---
+    # Forma preferencial (fora do Docker): URL completa.
     database_url: str = Field(
-        default="postgresql+psycopg://kanzen:kanzen@localhost:5432/kanzen",
+        default="",
         description="URL de conexão com o PostgreSQL.",
     )
+    # Forma usada pelo Docker Compose: componentes separados, para que a senha
+    # com caracteres especiais (@, :, /, #, %) seja codificada corretamente em
+    # vez de quebrar o parser da URL.
+    postgres_host: str = "localhost"
+    postgres_port: int = 5432
+    postgres_user: str = "kanzen"
+    postgres_password: str = "kanzen"
+    postgres_db: str = "kanzen"
 
     # --- JWT / Autenticação ---
     secret_key: str = Field(
@@ -83,6 +92,27 @@ class Settings(BaseSettings):
     ws_auth_timeout_seconds: float = 10.0
     # Intervalo máximo sem mensagens (heartbeat) antes de encerrar a conexão.
     ws_heartbeat_timeout_seconds: float = 75.0
+
+    @model_validator(mode="after")
+    def _build_database_url_from_components(self) -> "Settings":
+        """Monta a URL do banco codificando credenciais com segurança.
+
+        O Docker Compose não tem uma função de URL-encode para interpolar a
+        senha; por isso ele envia `POSTGRES_*` separadamente e a URL é montada
+        aqui com `URL.create` (que percent-encoda `@`, `:`, `/`, `#`, `%` etc.).
+        """
+        if not self.database_url:
+            from sqlalchemy.engine import URL
+
+            self.database_url = URL.create(
+                "postgresql+psycopg",
+                username=self.postgres_user,
+                password=self.postgres_password,
+                host=self.postgres_host,
+                port=self.postgres_port,
+                database=self.postgres_db,
+            ).render_as_string(hide_password=False)
+        return self
 
     @model_validator(mode="after")
     def _validate_production_settings(self) -> "Settings":

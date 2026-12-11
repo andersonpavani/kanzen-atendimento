@@ -66,6 +66,28 @@ def test_production_settings_reject_placeholder_secret_and_wildcard_cors():
         )
 
 
+def test_database_url_is_built_with_url_encoded_credentials():
+    """Senhas com @ : / # % não podem quebrar o host da URL (Compose)."""
+    from sqlalchemy.engine import make_url
+
+    from app.core.config import Settings
+
+    settings = Settings(
+        database_url="",
+        postgres_host="postgres",
+        postgres_port=5432,
+        postgres_user="kanzen",
+        postgres_password="senha@7:com/barra#e%porcento",
+        postgres_db="kanzen",
+    )
+    url = make_url(settings.database_url)
+    assert url.username == "kanzen"
+    assert url.password == "senha@7:com/barra#e%porcento"
+    assert url.host == "postgres"
+    assert url.port == 5432
+    assert url.database == "kanzen"
+
+
 # ---------------------------------------------------------------------------
 # Rate limiting
 # ---------------------------------------------------------------------------

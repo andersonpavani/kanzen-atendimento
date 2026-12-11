@@ -49,7 +49,7 @@ Navegador ──► Nginx/Vite ──/api──► FastAPI ──► PostgreSQL
 
 | Verificação | Resultado |
 | --- | --- |
-| Pytest backend | **317 testes passando** |
+| Pytest backend | **318 testes passando** |
 | Vitest frontend | **13 testes passando** |
 | Playwright E2E | **11 testes passando** (13 cenários cobertos; banco `kanzen_e2e`) |
 | Ruff lint/format | Sem erros |

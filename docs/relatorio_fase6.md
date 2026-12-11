@@ -117,6 +117,7 @@ Principais achados:
 - `app/utils/search.py` — normalização, escape, dobra e snippet.
 - `migrations/versions/0007_search_improvements.py` — extensão/função/índices.
 - `tests/test_tickets_quick_search.py` — 10 testes novos.
+- `tests/test_security_hardening.py` — teste de montagem/codificação da URL do banco.
 
 ### Frontend
 
@@ -153,7 +154,7 @@ Validada em banco vazio e populado, com `upgrade → downgrade → upgrade` e
 
 | Verificação | Resultado |
 | --- | --- |
-| Pytest | **317 passed** (307 anteriores + 10 novos) |
+| Pytest | **318 passed** (307 anteriores + 11 novos) |
 | Vitest | **13 passed** (6 anteriores + 7 novos) |
 | Playwright E2E | **11 passed** |
 | Ruff lint | Sem erros |
@@ -273,7 +274,7 @@ e faça backup antes da atualização, conforme [`implantacao.md`](implantacao.m
 | 9 | Atalhos sem conflito | ✅ |
 | 10 | Testes E2E prioritários implementados/executados | ✅ |
 | 11 | Funcionalidades originais auditadas | ✅ |
-| 12 | Sem regressões nas Fases 1–5 | ✅ (317 testes) |
+| 12 | Sem regressões nas Fases 1–5 | ✅ (318 testes) |
 | 13 | Migrations consistentes | ✅ |
 | 14 | Documentação atualizada | ✅ |
 
