@@ -115,7 +115,7 @@ test.describe("atendimentos", () => {
 
     await page.goto("/backlog");
     await expect(
-      page.getByText(`Cliente Criação ${suffix} Ltda`).first(),
+      page.getByText(`Criação ${suffix}`, { exact: true }).first(),
     ).toBeVisible();
   });
 

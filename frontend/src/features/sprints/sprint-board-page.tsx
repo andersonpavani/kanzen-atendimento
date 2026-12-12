@@ -133,7 +133,9 @@ function TicketCardBody({ ticket }: { ticket: Ticket }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-mono text-sm font-semibold text-primary">{ticket.number}</p>
-          <p className="truncate text-sm font-medium">{ticket.client.legal_name}</p>
+          <p className="truncate text-sm font-medium">
+            {ticket.client.trade_name || ticket.client.legal_name}
+          </p>
         </div>
         <LabelChip label={ticket.label} showName={false} />
       </div>
