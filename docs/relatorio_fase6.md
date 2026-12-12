@@ -19,7 +19,7 @@ A Fase 6 evoluiu a experiência de uso sem reescrever o domínio existente:
 - Pesquisa **sem diferenciação de acentos**, com índices GIN/trigram normalizados.
 - Atendimentos recentes no cabeçalho (limite 8, sem duplicidade, por dispositivo).
 - Atalhos globais documentados e botão de novo atendimento no cabeçalho.
-- 13 testes E2E com Playwright em banco isolado, cobrindo os cenários prioritários.
+- 14 testes E2E com Playwright em banco isolado, cobrindo os cenários prioritários.
 - Correção de uma falha de sessão no bootstrap (refresh duplicado em StrictMode).
 
 Nenhuma funcionalidade existente foi removida e nenhuma regra de negócio foi criada por
@@ -158,9 +158,9 @@ Validada em banco vazio e populado, com `upgrade → downgrade → upgrade` e
 
 | Verificação | Resultado |
 | --- | --- |
-| Pytest | **318 passed** (307 anteriores + 11 novos) |
-| Vitest | **13 passed** (6 anteriores + 7 novos) |
-| Playwright E2E | **13 passed** |
+| Pytest | **324 passed** (307 anteriores + 17 novos) |
+| Vitest | **14 passed** (6 anteriores + 7 novos) |
+| Playwright E2E | **14 passed** |
 | Ruff lint | Sem erros |
 | Ruff format check | 102 arquivos formatados |
 | ESLint | 0 erros, 4 warnings de fast-refresh (padrão shadcn) |
@@ -170,7 +170,7 @@ Validada em banco vazio e populado, com `upgrade → downgrade → upgrade` e
 | Migrations | `0007` upgrade/downgrade/upgrade OK |
 | `npm audit` | 0 vulnerabilidades |
 
-Cenários cobertos (agrupados em 13 testes):
+Cenários cobertos (agrupados em 14 testes):
 
 1. Login.
 2. Abertura da pesquisa global.
@@ -187,6 +187,7 @@ Cenários cobertos (agrupados em 13 testes):
 13. Acesso negado à administração para OPERATOR.
 14. Hover na descrição do card abre o popover de rich text sem erro de renderização.
 15. Contadores de comentários, anexos e relacionamentos exibidos nas abas do atendimento.
+16. Troca da própria senha pelo usuário, com encerramento da sessão e novo login.
 
 ## 7. Desempenho da pesquisa
 
@@ -280,7 +281,7 @@ e faça backup antes da atualização, conforme [`implantacao.md`](implantacao.m
 | 9 | Atalhos sem conflito | ✅ |
 | 10 | Testes E2E prioritários implementados/executados | ✅ |
 | 11 | Funcionalidades originais auditadas | ✅ |
-| 12 | Sem regressões nas Fases 1–5 | ✅ (318 testes) |
+| 12 | Sem regressões nas Fases 1–5 | ✅ (324 testes) |
 | 13 | Migrations consistentes | ✅ |
 | 14 | Documentação atualizada | ✅ |
 

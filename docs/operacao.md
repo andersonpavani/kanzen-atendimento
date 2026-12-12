@@ -21,6 +21,9 @@ perdem acesso e as conexões de notificação são encerradas.
 - Recarregar a página restaura a sessão enquanto o refresh token for válido (padrão: 14
   dias). A sessão é renovada automaticamente.
 - “Sair” no menu do usuário revoga a sessão.
+- Em **Menu do usuário → Alterar senha**, o próprio usuário troca a senha informando a
+  senha atual. A troca encerra todas as sessões (inclusive em outros dispositivos) e exige
+  um novo login.
 - Após 10 falhas de login para o mesmo IP+e-mail em 60 segundos, novas tentativas são
   bloqueadas temporariamente (HTTP 429). O mesmo vale para excesso de falhas por IP.
 - Sessão expirada ou usuário desativado direcionam para o login.

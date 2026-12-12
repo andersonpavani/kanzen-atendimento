@@ -131,7 +131,7 @@ comentários encadeados, anexos em comentários, menções, integração S3 e da
 | Atalhos `Ctrl+K`, `Alt+N/B/S/P` e diálogo de ajuda | ✅ |
 | Índices GIN/trigram normalizados + consulta com `UNION` indexada | ✅ (`0007_search`) |
 | Benchmark de pesquisa (20 mil atendimentos) | ✅ p50 7,26 ms |
-| Testes E2E Playwright (login, pesquisa, filtros, recentes, criação, Kanban, autorização) | ✅ 13 testes (15 cenários) |
+| Testes E2E Playwright (login, pesquisa, filtros, recentes, criação, Kanban, autorização) | ✅ 14 testes (16 cenários) |
 | Correção do refresh duplicado no bootstrap (StrictMode/abas) | ✅ |
 | README + `docs/pesquisa_global.md` + relatório da fase | ✅ |
 
@@ -454,7 +454,7 @@ cd ../backend
 ../.venv/bin/alembic check
 ```
 
-- Backend: **318 testes** cobrindo health/OpenAPI, headers/request ID, autenticação e
+- Backend: **324 testes** cobrindo health/OpenAPI, headers/request ID, autenticação e
   rate limit, usuários, clientes, criação e validação de atendimentos, numeração
   (formato, sequencialidade, independência por ano, concorrência com 10 threads,
   atomicidade), edição, cancelamento, relacionamentos, linha do tempo, pesquisa/filtros
@@ -467,7 +467,7 @@ cd ../backend
   privacidade, leitura e persistência), WebSocket (autenticação, múltiplas conexões,
   isolamento, reconexão e desativação de usuário) e constraints de banco.
 - Frontend: **13 testes** Vitest (CNPJ, rich text, destaque de pesquisa e recentes).
-- E2E: ***13 testes** Playwright (15 cenários cobertos: login, acesso negado a ADMIN por
+- E2E: **14 testes** Playwright (16 cenários cobertos: login, acesso negado a ADMIN por
   OPERATOR, pesquisa por
   número/cliente/CNPJ/solicitante/descrição, abertura de resultado, recentes, concluídos e
   cancelados, filtros combinados + URL + limpeza, paginação, criação de atendimento e

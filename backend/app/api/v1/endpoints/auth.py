@@ -13,7 +13,7 @@ from app.core.rate_limit import (
 )
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.auth import LoginRequest, TokenResponse
+from app.schemas.auth import LoginRequest, PasswordChangeRequest, TokenResponse
 from app.schemas.user import UserRead
 from app.services import auth_service
 
@@ -102,6 +102,26 @@ def logout(
     enforce_csrf_origin(request)
     raw_token = request.cookies.get(settings.refresh_cookie_name)
     auth_service.logout(db, raw_token)
+    _clear_refresh_cookie(response, settings)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    payload: PasswordChangeRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
+) -> Response:
+    """Troca a senha do próprio usuário e encerra todas as sessões."""
+    auth_service.change_password(
+        db,
+        user,
+        current_password=payload.current_password,
+        new_password=payload.new_password,
+    )
     _clear_refresh_cookie(response, settings)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response

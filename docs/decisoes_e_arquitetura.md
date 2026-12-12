@@ -657,3 +657,13 @@ documentam o que já existia.
 - A alteração de `POSTGRES_PASSWORD` no `.env` **não** altera a senha de um volume
   PostgreSQL já inicializado; nesse caso é necessário `ALTER ROLE` ou recriar o volume
   conscientemente.
+
+### 14.11. Troca de senha pelo próprio usuário
+
+- Endpoint autenticado `POST /auth/change-password`; não exige perfil ADMIN.
+- Exige a **senha atual** mesmo com sessão válida, evitando troca por sessão deixada aberta.
+- Reutiliza a política existente: mínimo de 4 caracteres, sem exigência de complexidade.
+- Rejeita nova senha igual à atual.
+- Após a troca, revoga **todos** os refresh tokens do usuário, limpa o cookie da sessão e o
+  frontend encerra o estado local, exigindo novo login. Access tokens já emitidos seguem a
+  política existente de curta duração (15 min).

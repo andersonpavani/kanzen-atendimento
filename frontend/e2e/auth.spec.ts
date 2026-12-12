@@ -65,4 +65,38 @@ test.describe("autenticação e autorização", () => {
     await page.goto("/search");
     await expect(page.getByRole("heading", { name: "Pesquisa avançada" })).toBeVisible();
   });
+
+  test("usuário altera a própria senha e precisa entrar novamente", async ({ page, request }) => {
+    const adminToken = await apiToken(request, ADMIN);
+    const email = `${unique("senha")}@kanzen.dev`.toLowerCase();
+    const oldPassword = "SenhaAntiga123";
+    const newPassword = "SenhaNova456";
+
+    const create = await request.post("/api/v1/users", {
+      data: {
+        name: "Usuário Troca de Senha",
+        email,
+        password: oldPassword,
+        role: "OPERATOR",
+      },
+      headers: authHeaders(adminToken),
+    });
+    expect(create.status(), await create.text()).toBe(201);
+
+    await login(page, { email, password: oldPassword });
+    await page.getByRole("button", { name: "Menu do usuário" }).click();
+    await page.getByRole("menuitem", { name: "Alterar senha" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Senha atual").fill(oldPassword);
+    await dialog.getByLabel("Nova senha", { exact: true }).fill(newPassword);
+    await dialog.getByLabel("Confirmar nova senha").fill(newPassword);
+    await dialog.getByRole("button", { name: "Alterar senha" }).click();
+
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByLabel("E-mail")).toBeVisible();
+
+    await login(page, { email, password: newPassword });
+    await expect(page.getByRole("heading", { name: "Backlog" })).toBeVisible();
+  });
 });

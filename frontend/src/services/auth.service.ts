@@ -38,6 +38,17 @@ export const authService = {
     }
   },
 
+  /** Troca a senha do próprio usuário autenticado. */
+  async changePassword(input: {
+    current_password: string;
+    new_password: string;
+  }): Promise<void> {
+    return apiFetch<void>("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
   async me(): Promise<User> {
     return apiFetch<User>("/auth/me");
   },

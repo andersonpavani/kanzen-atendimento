@@ -49,7 +49,7 @@ desenvolvimento ativo.
 | F2 | **MÉDIO** | Filtros combináveis completos (incluindo Sprint) | Parcial | Implementados. |
 | F3 | **MÉDIO** | Pesquisa com acentos/variações | Não suportada (`ILIKE` sensível a acentos) | Implementada com `unaccent` + índices normalizados. |
 | F4 | **MÉDIO** | Atendimentos recentes | Ausente | Implementado (localStorage, por dispositivo). |
-| F5 | **MÉDIO** | Testes E2E de navegador | Ausente (ressalva da Fase 5) | Implementados com Playwright (13 testes / 15 cenários). |
+| F5 | **MÉDIO** | Testes E2E de navegador | Ausente (ressalva da Fase 5) | Implementados com Playwright (14 testes / 16 cenários). |
 | F6 | — | Histórico de atendimentos por cliente | Implementado na Fase 2 (`/clients/{id}/tickets`) | Mantido. |
 | F7 | — | Relacionamentos, linha do tempo, comentários, anexos, notificações | Implementados nas Fases 2–4 | Mantidos. |
 | F8 | — | Gestão de usuários/permissões | Implementada na Fase 1/5 | Mantida. |
@@ -89,7 +89,7 @@ Medições com 20.000 atendimentos sintéticos (Antes → Depois):
 
 | # | Severidade | Problema | Situação inicial | Solução |
 | --- | --- | --- | --- | --- |
-| T1 | **ALTO** | Sem testes E2E de navegador | Ausente (ressalva da Fase 5) | Playwright com 13 testes e banco isolado `kanzen_e2e`. |
+| T1 | **ALTO** | Sem testes E2E de navegador | Ausente (ressalva da Fase 5) | Playwright com 14 testes e banco isolado `kanzen_e2e`. |
 | T2 | **MÉDIO** | Sem testes de acentos, quick search e filtros novos | Ausente | 10 testes de backend adicionados (`test_tickets_quick_search.py`). |
 | T3 | **BAIXO** | Frontend com poucos testes | 6 testes de utilitários | +7 testes de destaque/recentes (13 no total). |
 | T4 | **BAIXO** | Sem validação de downgrade da nova migration | — | `0007` testada em downgrade/re-upgrade e `alembic check` limpo. |

@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.exceptions import UnauthorizedError
+from app.core.exceptions import UnauthorizedError, UnprocessableError
 from app.core.security import (
     create_access_token,
     generate_refresh_token,
@@ -133,3 +133,24 @@ def logout(db: Session, raw_token: str | None) -> None:
     if token_row is not None and token_row.revoked_at is None:
         token_row.revoked_at = datetime.now(UTC)
         db.commit()
+
+
+def change_password(
+    db: Session,
+    user: User,
+    *,
+    current_password: str,
+    new_password: str,
+) -> None:
+    """Troca a senha do próprio usuário e encerra todas as sessões.
+
+    Exige a senha atual (mesmo com sessão válida) e revoga os refresh tokens de
+    todos os dispositivos. O frontend encerra a sessão local e pede novo login.
+    """
+    if not verify_password(current_password, user.password_hash):
+        raise UnprocessableError("Senha atual incorreta.")
+    if verify_password(new_password, user.password_hash):
+        raise UnprocessableError("A nova senha deve ser diferente da senha atual.")
+    user.password_hash = hash_password(new_password)
+    revoke_user_sessions(db, user.id)
+    db.commit()

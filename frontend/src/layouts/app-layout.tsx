@@ -5,6 +5,7 @@ import {
   Building2,
   Inbox,
   Keyboard,
+  KeyRound,
   Layers,
   LogOut,
   Menu,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/features/auth/auth-context";
+import { ChangePasswordDialog } from "@/features/auth/change-password-dialog";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { GlobalSearch } from "@/features/search/global-search";
 import { RecentTicketsMenu } from "@/features/search/recent-tickets-menu";
@@ -75,11 +77,12 @@ function HoverLabel({ children }: { children: ReactNode }) {
 }
 
 export function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user, logout, expireSession } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   const navItems = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === "ADMIN");
 
@@ -322,6 +325,10 @@ export function AppLayout() {
                   <Keyboard className="size-4" />
                   Atalhos de teclado
                 </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setPasswordOpen(true)}>
+                  <KeyRound className="size-4" />
+                  Alterar senha
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"
@@ -349,6 +356,15 @@ export function AppLayout() {
       </div>
 
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+
+      <ChangePasswordDialog
+        open={passwordOpen}
+        onOpenChange={setPasswordOpen}
+        onChanged={() => {
+          expireSession();
+          navigate("/login", { replace: true });
+        }}
+      />
 
       <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
         <DialogContent>
