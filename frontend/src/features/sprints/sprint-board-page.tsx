@@ -46,7 +46,13 @@ import {
 } from "@/lib/labels";
 import { formatDateTime } from "@/lib/utils";
 import { RichTextCardDescription } from "@/components/rich-text-preview";
-import type { BoardStatus, Ticket, TicketMoveInput, TicketReopenInput } from "@/types";
+import type {
+  BoardStatus,
+  SprintBoard,
+  Ticket,
+  TicketMoveInput,
+  TicketReopenInput,
+} from "@/types";
 import { LabelChip } from "@/components/chips";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -58,6 +64,54 @@ const BOARD_STATUS_SET = new Set<string>(BOARD_STATUSES);
 
 function isBoardStatus(value: string): value is BoardStatus {
   return BOARD_STATUS_SET.has(value);
+}
+
+/** Aplica a movimentação no cache antes da resposta do backend. */
+function optimisticMove(
+  board: SprintBoard,
+  ticketId: string,
+  payload: TicketMoveInput,
+): SprintBoard {
+  const moving = board.columns
+    .flatMap((column) => column.tickets)
+    .find((ticket) => ticket.id === ticketId);
+  if (!moving) return board;
+
+  const sourceStatus = moving.status;
+  const targetStatus = payload.target_status;
+  const columns = board.columns.map((column) => ({
+    ...column,
+    tickets: column.tickets.filter((ticket) => ticket.id !== ticketId),
+  }));
+
+  const target = columns.find((column) => column.status === targetStatus);
+  if (!target) return board;
+
+  let index = target.tickets.length;
+  if (payload.after_ticket_id) {
+    const found = target.tickets.findIndex((ticket) => ticket.id === payload.after_ticket_id);
+    if (found >= 0) index = found;
+  } else if (payload.before_ticket_id) {
+    const found = target.tickets.findIndex((ticket) => ticket.id === payload.before_ticket_id);
+    if (found >= 0) index = found + 1;
+  }
+
+  target.tickets.splice(index, 0, { ...moving, status: targetStatus });
+
+  const completedDelta =
+    (targetStatus === "COMPLETED" ? 1 : 0) - (sourceStatus === "COMPLETED" ? 1 : 0);
+
+  return {
+    ...board,
+    columns,
+    sprint: {
+      ...board.sprint,
+      completed_tickets_count: Math.max(
+        0,
+        board.sprint.completed_tickets_count + completedDelta,
+      ),
+    },
+  };
 }
 
 function SprintStatusBadge({ status }: { status: "OPEN" | "CLOSED" }) {
@@ -298,6 +352,19 @@ export function SprintBoardPage() {
   const moveMutation = useMutation({
     mutationFn: ({ ticketId, payload }: { ticketId: string; payload: TicketMoveInput }) =>
       ticketsService.move(ticketId, payload),
+    onMutate: async ({ ticketId, payload }) => {
+      // Atualização otimista: o card vai para a fila de destino antes da
+      // resposta do servidor, evitando a animação de "voltar e depois ir".
+      const previousBoard = queryClient.getQueryData<SprintBoard>(["sprint-board", id]);
+      if (previousBoard) {
+        queryClient.setQueryData(
+          ["sprint-board", id],
+          optimisticMove(previousBoard, ticketId, payload),
+        );
+      }
+      await queryClient.cancelQueries({ queryKey: ["sprint-board", id] });
+      return { previousBoard };
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["sprint-board", id] });
       await queryClient.invalidateQueries({ queryKey: ["sprint", id] });
@@ -308,7 +375,10 @@ export function SprintBoardPage() {
       setAssignmentError(null);
       toast.success("Card movimentado.");
     },
-    onError: async (err) => {
+    onError: async (err, _variables, context) => {
+      if (context?.previousBoard) {
+        queryClient.setQueryData(["sprint-board", id], context.previousBoard);
+      }
       const message = err instanceof ApiError ? err.message : "Não foi possível movimentar o card.";
       if (pendingAssignment) {
         setAssignmentError(message);

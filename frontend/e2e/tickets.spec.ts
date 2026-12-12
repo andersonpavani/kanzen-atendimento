@@ -187,14 +187,24 @@ test.describe("atendimentos", () => {
       .filter({ has: page.getByRole("heading", { name: "A fazer", exact: true }) });
     await expect(todo.locator("article").filter({ hasText: ticket.number })).toBeVisible();
 
-    await dragCardToColumn(page, ticket.number, "A fazer", "Em desenvolvimento");
-
     const inProgress = page
       .locator("section")
       .filter({ has: page.getByRole("heading", { name: "Em desenvolvimento", exact: true }) });
+
+    // Atrasa a resposta do servidor para garantir que o card é exibido na fila
+    // de destino de forma otimista, sem voltar para a fila original.
+    await page.route("**/api/v1/tickets/*/move", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+
+    await dragCardToColumn(page, ticket.number, "A fazer", "Em desenvolvimento");
+
     await expect(
       inProgress.locator("article").filter({ hasText: ticket.number }),
-    ).toBeVisible({ timeout: 15_000 });
+    ).toBeVisible({ timeout: 1_000 });
+
+    await expect(page.getByText("Card movimentado.")).toBeVisible({ timeout: 10_000 });
 
     const updated = await getTicket(request, adminToken, ticket.id);
     expect(updated.status).toBe("IN_PROGRESS");
