@@ -88,6 +88,26 @@ test.describe("atendimentos", () => {
 
     await page.locator(".ProseMirror").fill(`Descrição criada pela interface ${suffix}.`);
 
+    // Regressão: o menu de cores não pode fechar ao atravessar o pequeno
+    // espaço entre o botão e a paleta.
+    const colorTrigger = page.getByRole("button", { name: "Cor do texto", exact: true });
+    await colorTrigger.hover();
+    const colorOption = page.getByRole("button", {
+      name: "Cor do texto: Vermelho",
+      exact: true,
+    });
+    await expect(colorOption).toBeVisible();
+    const colorFrom = await colorTrigger.boundingBox();
+    const colorTo = await colorOption.boundingBox();
+    expect(colorFrom).not.toBeNull();
+    expect(colorTo).not.toBeNull();
+    await page.mouse.move(colorFrom!.x + colorFrom!.width / 2, colorFrom!.y + colorFrom!.height / 2);
+    await page.mouse.move(colorTo!.x + colorTo!.width / 2, colorTo!.y + colorTo!.height / 2, {
+      steps: 30,
+    });
+    await expect(colorOption).toBeVisible();
+    await colorOption.click();
+
     await page.getByRole("button", { name: "Criar atendimento" }).click();
     await expect(page).toHaveURL(/\/tickets\/[0-9a-f-]+$/);
     await expect(page.getByRole("heading", { name: /ATD-\d{4}-\d{6}/ })).toBeVisible();
