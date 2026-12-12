@@ -237,7 +237,7 @@ payload mínimo).
 # Pré-requisitos: Docker Compose com PostgreSQL local, .venv e npm instalados
 cd frontend
 npm run test:e2e:install   # primeira vez: baixa o Chromium
-npm run test:e2e           # recria o banco kanzen_e2e e executa os 12 testes
+npm run test:e2e           # recria o banco kanzen_e2e e executa os 13 testes
 ```
 
 Detalhes em [`../frontend/e2e/helpers.ts`](../frontend/e2e/helpers.ts) e

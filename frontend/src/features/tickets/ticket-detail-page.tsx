@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { ArrowLeft, Ban, Calendar, Link2, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 
 import { ticketsService } from "@/services/tickets.service";
+import { commentsService } from "@/services/comments.service";
+import { attachmentsService } from "@/services/attachments.service";
 import { ApiError } from "@/lib/api";
 import { LOCATION_NAMES, SPRINT_STATUS_NAMES, labelName } from "@/lib/labels";
 import { richTextToPlainText, truncatePlainText } from "@/lib/richtext";
@@ -417,6 +419,28 @@ export function TicketDetailPage() {
     enabled: Boolean(id),
   });
 
+  // Contadores das abas: usam as mesmas query keys das seções, então
+  // compartilham o cache e são atualizados pelas invalidações existentes.
+  const { data: commentsPage } = useQuery({
+    queryKey: ["comments", id, { page: 1 }],
+    queryFn: () => commentsService.list(id, { page: 1, limit: 20 }),
+    enabled: Boolean(id),
+  });
+  const { data: attachments } = useQuery({
+    queryKey: ["attachments", id],
+    queryFn: () => attachmentsService.list(id),
+    enabled: Boolean(id),
+  });
+  const { data: relations } = useQuery({
+    queryKey: ["relations", id],
+    queryFn: () => ticketsService.relations(id),
+    enabled: Boolean(id),
+  });
+
+  const commentsCount = commentsPage?.total ?? 0;
+  const attachmentsCount = attachments?.length ?? 0;
+  const relationsCount = relations?.length ?? 0;
+
   // Registra o acesso para o menu de atendimentos recentes (localStorage).
   useEffect(() => {
     if (ticket) recordRecentTicket(ticket);
@@ -583,9 +607,39 @@ export function TicketDetailPage() {
         <Tabs defaultValue="timeline">
           <TabsList className="max-w-full overflow-x-auto">
             <TabsTrigger value="timeline">Linha do tempo</TabsTrigger>
-            <TabsTrigger value="comments">Comentários</TabsTrigger>
-            <TabsTrigger value="attachments">Anexos</TabsTrigger>
-            <TabsTrigger value="relations">Relacionamentos</TabsTrigger>
+            <TabsTrigger value="comments">
+              Comentários
+              {commentsCount > 0 && (
+                <span
+                  data-testid="tab-count-comments"
+                  className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums text-primary"
+                >
+                  {commentsCount}
+                </span>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="attachments">
+              Anexos
+              {attachmentsCount > 0 && (
+                <span
+                  data-testid="tab-count-attachments"
+                  className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums text-primary"
+                >
+                  {attachmentsCount}
+                </span>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="relations">
+              Relacionamentos
+              {relationsCount > 0 && (
+                <span
+                  data-testid="tab-count-relations"
+                  className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums text-primary"
+                >
+                  {relationsCount}
+                </span>
+              )}
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="timeline" className="mt-4">
             <TimelineSection ticket={ticket} />

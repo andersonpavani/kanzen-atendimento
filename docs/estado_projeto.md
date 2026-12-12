@@ -51,7 +51,7 @@ Navegador ──► Nginx/Vite ──/api──► FastAPI ──► PostgreSQL
 | --- | --- |
 | Pytest backend | **318 testes passando** |
 | Vitest frontend | **13 testes passando** |
-| Playwright E2E | **12 testes passando** (14 cenários cobertos; banco `kanzen_e2e`) |
+| Playwright E2E | **13 testes passando** (15 cenários cobertos; banco `kanzen_e2e`) |
 | Ruff lint/format | Sem erros |
 | TypeScript (`tsc -b`) | Sem erros |
 | Build de produção (`vite build`) | Sucesso; code splitting por rota |
