@@ -454,7 +454,7 @@ cd ../backend
 ../.venv/bin/alembic check
 ```
 
-- Backend: **324 testes** cobrindo health/OpenAPI, headers/request ID, autenticação e
+- Backend: **326 testes** cobrindo health/OpenAPI, headers/request ID, autenticação e
   rate limit, usuários, clientes, criação e validação de atendimentos, numeração
   (formato, sequencialidade, independência por ano, concorrência com 10 threads,
   atomicidade), edição, cancelamento, relacionamentos, linha do tempo, pesquisa/filtros

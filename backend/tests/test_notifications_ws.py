@@ -48,6 +48,21 @@ def test_authenticated_connection_and_heartbeat(client, operator_token):
         assert ws.receive_json()["type"] == "pong"
 
 
+def test_websocket_accepts_same_origin_not_listed_in_cors(client, operator_token):
+    """Mesmo host do frontend é aceito mesmo se CORS_ORIGINS estiver incompleto."""
+    with client.websocket_connect(WS_PATH, headers={"origin": "http://testserver"}) as ws:
+        info = _auth(ws, operator_token)
+        assert info["user_id"]
+
+
+def test_websocket_rejects_foreign_origin(client):
+    with (
+        pytest.raises(WebSocketDisconnect),
+        client.websocket_connect(WS_PATH, headers={"origin": "https://evil.example"}) as ws,
+    ):
+        ws.receive_json()
+
+
 def test_connection_without_valid_auth_is_rejected(client):
     with client.websocket_connect(WS_PATH) as ws:
         ws.send_json({"type": "auth", "token": "token-invalido"})

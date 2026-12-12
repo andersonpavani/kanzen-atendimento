@@ -667,3 +667,12 @@ documentam o que já existia.
 - Após a troca, revoga **todos** os refresh tokens do usuário, limpa o cookie da sessão e o
   frontend encerra o estado local, exigindo novo login. Access tokens já emitidos seguem a
   política existente de curta duração (15 min).
+
+### 14.12. Origem do WebSocket de notificações
+
+- Além das origens explícitas em `CORS_ORIGINS`, o WebSocket aceita a **mesma origem do
+  host** que serviu a aplicação (`Origin` com mesmo `netloc` do header `Host`).
+- Isso evita que uma divergência de configuração (HTTP/HTTPS, porta ou domínio do proxy)
+  derrube apenas o WebSocket, mantendo a proteção contra cross-site WebSocket hijacking.
+- O Nginx de produção encaminha `Host` com `$http_host` (preserva a porta quando houver).
+- Origens recusadas são registradas em log com `origin` e `host`, sem expor tokens.

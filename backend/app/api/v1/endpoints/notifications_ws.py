@@ -17,6 +17,7 @@ import asyncio
 import contextlib
 import logging
 import time
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
@@ -71,12 +72,46 @@ def _session_expired(expires_at: float) -> bool:
     return time.time() >= expires_at
 
 
+def _origin_allowed(websocket: WebSocket, allowed_origins: list[str]) -> bool:
+    """Aceita origens configuradas e a própria origem do host da aplicação.
+
+    A aplicação é servida no mesmo host do frontend (Nginx faz proxy de /api).
+    Aceitar o próprio Host evita que uma pequena divergência em CORS_ORIGINS
+    (por exemplo, http/https, porta ou domínio interno do proxy) derrube apenas
+    o WebSocket, mantendo a proteção contra cross-site WebSocket hijacking.
+    """
+    origin = websocket.headers.get("origin")
+    if origin is None:
+        return True
+    if origin in allowed_origins:
+        return True
+
+    host = websocket.headers.get("host")
+    if not host:
+        return False
+    try:
+        origin_url = urlsplit(origin)
+        host_url = urlsplit(f"//{host}")
+    except ValueError:
+        return False
+    return (
+        origin_url.scheme in {"http", "https"}
+        and bool(origin_url.netloc)
+        and origin_url.netloc == host_url.netloc
+    )
+
+
 @router.websocket("/notifications")
 async def notifications_websocket(websocket: WebSocket) -> None:
     settings = get_settings()
 
     origin = websocket.headers.get("origin")
-    if origin is not None and origin not in settings.cors_origins_list:
+    if not _origin_allowed(websocket, settings.cors_origins_list):
+        logger.warning(
+            "WebSocket recusado por origem não permitida: origin=%r host=%r",
+            origin,
+            websocket.headers.get("host"),
+        )
         await websocket.close(code=WS_FORBIDDEN)
         return
 

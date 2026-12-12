@@ -207,7 +207,8 @@ Problemas comuns:
 | `failed to resolve host '...@postgres'` | Senha com `@`, `:`, `/`, `#` ou `%` interpolada cruamente em uma URL. O Compose atual envia `POSTGRES_*` separados e o backend codifica a URL; atualize os arquivos e recrie o backend. |
 | Login funciona, mas recarrega e perde sessão | `SECURE_COOKIES=true` sem HTTPS, ou `CORS_ORIGINS` incorreto. |
 | Upload rejeitado com 413 | `client_max_body_size` do proxy ou `MAX_REQUEST_BODY_BYTES` menor que o arquivo. |
-| WebSocket reconectando com 4403 | Origem fora de `CORS_ORIGINS` ou usuário desativado. |
+| WebSocket fica em “Reconectando” | O proxy TLS externo não encaminha `Upgrade`/`Connection`, ou o host acessado difere do host encaminhado. O backend registra `origin` e `host` recusados em `logs backend`. |
+| WebSocket fecha com 4403 | Origem cross-site não permitida ou usuário desativado. |
 | Anexo não abre | Arquivo ausente no volume; rode `check-integrity`. |
 | Backend reinicia em loop | Erro de migration/credencial; veja `logs backend`. |
 

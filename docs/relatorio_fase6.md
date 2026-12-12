@@ -158,7 +158,7 @@ Validada em banco vazio e populado, com `upgrade → downgrade → upgrade` e
 
 | Verificação | Resultado |
 | --- | --- |
-| Pytest | **324 passed** (307 anteriores + 17 novos) |
+| Pytest | **326 passed** (307 anteriores + 19 novos) |
 | Vitest | **14 passed** (6 anteriores + 7 novos) |
 | Playwright E2E | **14 passed** |
 | Ruff lint | Sem erros |
@@ -281,7 +281,7 @@ e faça backup antes da atualização, conforme [`implantacao.md`](implantacao.m
 | 9 | Atalhos sem conflito | ✅ |
 | 10 | Testes E2E prioritários implementados/executados | ✅ |
 | 11 | Funcionalidades originais auditadas | ✅ |
-| 12 | Sem regressões nas Fases 1–5 | ✅ (324 testes) |
+| 12 | Sem regressões nas Fases 1–5 | ✅ (326 testes) |
 | 13 | Migrations consistentes | ✅ |
 | 14 | Documentação atualizada | ✅ |
 
