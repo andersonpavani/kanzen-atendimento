@@ -138,14 +138,14 @@ export function AppLayout() {
           className="relative z-10 flex h-14 w-60 shrink-0 items-center gap-2 bg-sidebar px-4"
         >
           <img
-            src="/brand/logo-120.png"
+            src="/brand/favicon-32.png"
             alt=""
-            className="size-10 shrink-0 object-contain"
+            className="shrink-0 object-contain"
           />
           <div className="leading-tight">
-            <p className="text-sm font-semibold">Kanzen</p>
+            <p className="text-sm font-semibold">Gestão de Atendimentos</p>
             <p className="text-xs whitespace-nowrap text-sidebar-foreground/60">
-              Gestão de Atendimentos
+              Kanzen Informática
             </p>
           </div>
         </div>

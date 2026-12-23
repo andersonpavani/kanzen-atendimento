@@ -39,11 +39,10 @@ export function LoginPage() {
         <Card className="shadow-lg">
           <CardHeader className="space-y-2 text-center">
             <img
-              src="/brand/logo-120.png"
+              src="/brand/logo-kanzen-320x88px.png"
               alt=""
-              className="mx-auto size-11 object-contain"
+              className="mx-auto object-contain"
             />
-            <CardTitle className="text-xl">Kanzen</CardTitle>
             <CardDescription>Gestão de Atendimentos — faça login para continuar</CardDescription>
           </CardHeader>
           <CardContent>
